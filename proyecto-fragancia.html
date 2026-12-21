@@ -1,0 +1,1711 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light">
+<style>html.i18n-pending body{visibility:hidden} .nav-links a.nav-lang{min-width:44px;text-align:center;font-weight:600;letter-spacing:.04em}</style>
+<script src="i18n/fragancia-en.js"></script>
+<script src="case-i18n.js"></script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fragancia Urbana — Case Study</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Geist:wght@100..900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0D0B09;
+    --blue:#C9A84C;
+    --gray:#857a68;
+    --ink:#2a2420;
+    --line:#e7ddc9;
+    --chip-bg:#F5F0E8;
+    --img-bg:#ECE3D0;
+    --radius-sm:10px;
+    --radius-md:12px;
+    --radius-lg:22px;
+    --radius-pill:999px;
+    --shadow-panel:0 -16px 36px rgba(15,23,42,.09);
+    --navy-hover:#2a2410;
+    --white:#fff;
+    --space-xs:4px; --space-sm:8px; --space-md:12px; --space-lg:16px;
+    --space-xl:24px; --space-2xl:36px; --space-3xl:56px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:#fff;font-family:'Geist',sans-serif;color:var(--ink);padding-top:68px;}
+
+  /* ---------- Nav (basado en el sitio real fraganciaurbanacr.com) ---------- */
+  .site-header{
+    background:#0D0B09;
+    border-bottom:1px solid #2a2410;
+    position:fixed; top:0; left:0; right:0; z-index:1000;
+    box-shadow:0 1px 2px rgba(0,0,0,0.3);
+  }
+  .nav-inner{
+    width:100%;
+    padding:0 clamp(16px,4vw,64px);
+    height:68px;
+    display:flex; align-items:center; justify-content:space-between; gap:24px;
+  }
+  .nav-logo{ display:flex; align-items:center; gap:10px; text-decoration:none; }
+  .nav-logo canvas{ display:block; width:52px; height:52px; flex-shrink:0; }
+  .nav-wordmark-img{ height:34px; width:auto; display:block; }
+  .nav-links{ display:flex; align-items:center; gap:4px; list-style:none; margin:0; padding:0; }
+  .nav-links a{
+    padding:8px 14px; border-radius:50px; font-size:13.5px; font-weight:500;
+    color:#C9BBA0; text-decoration:none; white-space:nowrap; transition:background .15s,color .15s;
+  }
+  .nav-links a:hover{ background:var(--chip-bg); color:var(--blue); }
+  .nav-links a.btn-nav{ background:var(--blue); color:#fff !important; font-weight:600; }
+  .nav-links a.btn-nav:hover{ opacity:.92; background:var(--blue); }
+
+  /* ---------- Frame 1: logo 3D (1440x1024) ---------- */
+  #frame-logo{
+    position:relative;
+    width:100%; height:calc(100vh - 68px); min-height:640px;
+    overflow:hidden;
+    background:#0D0B09;
+    z-index:1;
+  }
+  .hero-shader-bg{ position:absolute; inset:0; z-index:1; overflow:hidden; pointer-events:none; opacity:var(--shader-opacity, 0.55); }
+  #shader-bar{
+    position:absolute; left:16px; bottom:16px; z-index:5;
+    display:flex; align-items:center; gap:10px;
+    background:rgba(17,24,39,.78); backdrop-filter:blur(6px);
+    border:1px solid rgba(255,255,255,.12); border-radius:12px;
+    padding:8px 12px; font-family:'Geist',sans-serif; font-size:12px; color:#fff;
+  }
+  #shader-bar label{ display:flex; align-items:center; gap:6px; white-space:nowrap; }
+  #shader-bar input[type=color]{ width:28px; height:28px; border:none; border-radius:6px; background:none; padding:0; cursor:pointer; }
+  #shader-bar input[type=range]{ width:80px; }
+  #shader-bar button{
+    background:#C9A84C; color:#1e1708; border:none; border-radius:8px;
+    padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit;
+  }
+  #shader-bar button:hover{ opacity:.9; }
+  .hero-shader-bg canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+  #stage{ position:absolute; inset:0; z-index:2; }
+  #stage canvas{ display:block; width:100%; height:100%; }
+  #loading{
+    position:absolute; inset:0; z-index:3; display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:14px; font-family:'Geist',sans-serif; opacity:0.85; transition:opacity .3s;
+    pointer-events:none;
+  }
+  #frame-logo-tagline{
+    position:absolute; left:50%; bottom:14%; transform:translateX(-50%);
+    z-index:4; pointer-events:none;
+    font-family:'Geist',sans-serif; font-size:12px; font-weight:600;
+    letter-spacing:0.12em; text-transform:uppercase; color:var(--gray);
+    white-space:nowrap;
+  }
+
+  /* ---------- Frame 2: Escritorio — video navegando el sitio real ---------- */
+  #frame-escritorio{
+    position:relative;
+    z-index:2;
+    width:100%; height:calc(100vh - 68px); min-height:640px;
+    background:linear-gradient(90deg, #0D0B09 0%, #2a2410 50%, #0D0B09 100%);
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  #frame-escritorio video.escritorio-bg{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+    filter:blur(40px) brightness(.55) saturate(1.3); transform:scale(1.15);
+    z-index:1;
+  }
+  #frame-escritorio .escritorio-scrim{
+    position:absolute; inset:0; z-index:2;
+    background:linear-gradient(90deg, rgba(13,11,9,.55) 0%, rgba(13,11,9,0) 20%, rgba(13,11,9,0) 80%, rgba(13,11,9,.55) 100%);
+  }
+  #frame-escritorio video.escritorio-fg{
+    position:relative; z-index:3;
+    height:92%; width:auto; max-width:92%; object-fit:contain; display:block;
+    box-shadow:0 30px 100px rgba(0,0,0,.5);
+    border-radius:4px;
+  }
+  #frame-escritorio video::-webkit-media-controls-panel{ background:rgba(13,11,9,.75); }
+
+  /* ---------- Case study content (from Figma) ---------- */
+  .case-study{
+    position:relative;
+    z-index:3;
+    background:#fff;
+    max-width:1290px;
+    margin:0 auto;
+    padding:64px 24px 120px;
+    display:flex;
+    gap:56px;
+    align-items:flex-start;
+  }
+  .sidebar{
+    width:267px;
+    flex-shrink:0;
+    position:sticky;
+    top:92px; /* queda debajo del header fijo */
+    display:flex;
+    flex-direction:column;
+    gap:22px;
+  }
+  .back-link{ font-size:12.5px; font-weight:500; color:var(--gray); text-decoration:none; }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand svg{ width:34px; height:20.8px; }
+  .brand .wordmark{ font-family:'Geist',sans-serif; font-weight:700; font-size:18px; color:var(--navy); }
+  .role-eyebrow{ font-size:12px; font-weight:500; color:var(--blue); letter-spacing:0.06em; margin-top:-14px; }
+  .nav{ display:flex; flex-direction:column; gap:4px; padding-top:18px; font-size:13.5px; font-weight:500; color:var(--gray); }
+  .nav a{ color:inherit; text-decoration:none; }
+  .nav a:hover{ color:var(--navy); }
+  .tags{ display:flex; flex-wrap:wrap; gap:6px; padding-top:18px; }
+  .tag-chip{ background:var(--chip-bg); color:var(--navy); font-size:11.5px; font-weight:500; padding:var(--space-xs) var(--space-md); border-radius:var(--radius-pill); }
+  .actions{ display:flex; flex-direction:column; gap:10px; padding-top:18px; }
+  .btn{ font-family:'Geist',sans-serif; font-size:13px; font-weight:500; padding:var(--space-md) var(--space-lg); border-radius:var(--radius-sm); text-align:center; text-decoration:none; display:block; }
+  .btn-outline{ border:1px solid var(--line); color:var(--navy); background:#fff; }
+  .btn-solid{ background:var(--navy); color:#fff; }
+
+  .main{ flex:1 1 0; min-width:0; max-width:752px; }
+  .hero-image{ background:var(--img-bg); height:380px; border-radius:12px; }
+  .head{ padding-top:28px; display:flex; flex-direction:column; gap:10px; }
+  .eyebrow{ color:var(--blue); font-size:12.5px; font-weight:500; }
+  .title{ font-family:'Geist',sans-serif; font-weight:800; font-size:40px; color:var(--navy); margin:0; }
+  .meta{ display:flex; gap:16px; flex-wrap:wrap; color:var(--gray); font-size:12.5px; padding-top:6px; }
+  .lead{ font-size:15.5px; line-height:1.55; color:var(--ink); padding-top:2px; }
+
+  .section{ padding-top:36px; display:flex; flex-direction:column; gap:8px; }
+  .section .num{ font-family:'Geist',sans-serif; font-weight:700; font-size:12px; color:var(--line); }
+  .section h2{ font-family:'Geist',sans-serif; font-weight:700; font-size:23px; color:var(--navy); margin:0; }
+  .section p{ font-size:15px; line-height:1.55; color:var(--ink); margin:0; }
+
+  .image-row{ display:flex; gap:16px; padding-top:24px; }
+  .image-row .img{ flex:1 1 0; height:220px; background:var(--img-bg); border-radius:12px; }
+
+
+  /* Imágenes ampliables */
+  .zoomable img{ cursor:zoom-in; }
+  .shot{ margin:0; flex:1 1 0; min-width:0; }
+  .shot .frame{ border-radius:12px; overflow:hidden; border:1px solid var(--line); background:var(--img-bg); aspect-ratio:1568/771; }
+  .shot img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .shot figcaption{ font-size:12.5px; color:var(--gray); margin-top:8px; line-height:1.4; }
+  .shot figcaption b{ color:var(--navy); font-weight:700; }
+  .panel-scroll-item.shot-item{ width:min(86vw,600px); height:auto; aspect-ratio:1568/771; }
+  .panel-scroll-item.shot-item img{ object-fit:cover; object-position:top; }
+  .lb{ position:fixed; inset:0; z-index:99999; background:rgba(8,7,5,.94); display:none; flex-direction:column; align-items:center; justify-content:center; padding:24px; cursor:zoom-out; }
+  .lb.open{ display:flex; }
+  .lb img{ max-width:96vw; max-height:84vh; width:auto; height:auto; border-radius:10px; box-shadow:0 20px 60px rgba(0,0,0,.6); }
+  .lb-cap{ color:#C9BBA0; font-size:14px; margin-top:14px; max-width:80ch; text-align:center; line-height:1.4; }
+  .lb-x{ position:absolute; top:16px; right:20px; width:42px; height:42px; border-radius:50%; border:1px solid #2a2410; background:#0D0B09; color:#C9A84C; font-size:22px; line-height:1; cursor:pointer; }
+
+  .lb-nav{ position:absolute; top:50%; transform:translateY(-50%); width:48px; height:48px; border-radius:50%; border:1px solid #2a2410; background:#0D0B09; color:#C9A84C; font-size:26px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0 0 3px; }
+  .lb-nav:hover,.lb-nav:focus-visible{ background:#1a1608; outline:2px solid #C9A84C; outline-offset:2px; }
+  .lb-prev{ left:18px; } .lb-next{ right:18px; }
+  .lb.single .lb-nav{ display:none; }
+  @media (max-width:600px){ .lb-nav{ width:40px; height:40px; font-size:22px; } .lb-prev{ left:8px; } .lb-next{ right:8px; } }
+
+  .wide-image{ height:340px; background:var(--img-bg); border-radius:12px; margin-top:36px; }
+
+  .panel-scrolls{ display:flex; flex-direction:column; gap:20px; margin-top:36px; }
+  .panel-scroll-group{ }
+  .panel-scroll-label{ display:flex; align-items:baseline; gap:8px; margin-bottom:10px; }
+  .panel-scroll-label .ptitle{ font-weight:700; color:var(--navy); font-size:15px; }
+  .panel-scroll-label .pcount{ font-size:12.5px; color:var(--gray); }
+  .panel-scroll-track{ display:flex; gap:14px; overflow-x:auto; padding-bottom:6px; scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; }
+  .panel-scroll-track::-webkit-scrollbar{ height:6px; }
+  .panel-scroll-track::-webkit-scrollbar-thumb{ background:#b6c2d9; border-radius:4px; }
+  .panel-scroll-item{ flex:0 0 auto; width:min(78vw,420px); height:260px; border-radius:12px; scroll-snap-align:start; overflow:hidden; background:var(--img-bg); border:1px solid var(--line); }
+  .panel-scroll-item.ph{ flex-direction:column; }
+  .panel-scroll-item img{ width:100%; height:100%; object-fit:cover; object-position:top; display:block; background:#fff; }
+
+  .diagram-card{ background:var(--chip-bg); display:flex; gap:12px; align-items:center; padding:14px 16px; border-radius:12px; margin-top:8px; text-decoration:none; }
+  .diagram-card .diagram-icon{ flex-shrink:0; }
+  .diagram-card .dtitle{ font-family:'Geist',sans-serif; font-weight:700; font-size:13.5px; color:var(--navy); }
+  .diagram-card .dsub{ font-size:11.5px; color:var(--gray); }
+
+  .gallery-head{ padding-top:40px; }
+  .gallery-head .num{ font-family:'Geist',sans-serif; font-weight:700; font-size:12px; color:var(--line); display:block; }
+  .gallery-head h2{ font-family:'Geist',sans-serif; font-weight:700; font-size:23px; color:var(--navy); margin:4px 0 0; }
+  .gallery-row{ height:176px; margin-top:16px; }
+
+
+  /* ---------- v2: nuevos bloques ---------- */
+  .ph{ position:relative; background:var(--img-bg); border:1.5px dashed #b6c2d9; display:flex; align-items:center; justify-content:center; padding:16px; text-align:center; }
+  .ph::after{ content:attr(data-ph); font-size:12.5px; color:var(--gray); max-width:34ch; line-height:1.4; }
+  .tagline{ font-size:20px; font-weight:500; color:var(--blue); margin:2px 0 0; line-height:1.3; }
+  .glance{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:18px 0 40px; padding:16px 0 0; border-top:1px solid var(--line); }
+  .glance dt{ font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--gray); }
+  .glance dd{ margin:4px 0 0; font-size:13.5px; font-weight:500; color:var(--navy); }
+  .two-col{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:12px; }
+  .pain, .panel-card{ background:var(--chip-bg); border-radius:12px; padding:16px; }
+  .pain h3, .panel-card h3, .decision h3{ font-size:14.5px; font-weight:700; color:var(--navy); margin:0 0 6px; }
+  .pain p, .panel-card p, .decision p{ font-size:14px; line-height:1.5; margin:0; }
+  .panels{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:8px; }
+  .decision{ display:flex; gap:14px; padding:14px 0; border-top:1px solid var(--line); }
+  .d-n{ flex:0 0 28px; height:28px; border-radius:50%; background:var(--navy); color:#fff; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; }
+  .draft-note{ font-size:12.5px !important; color:#b45309 !important; background:#fef3c7; border-radius:8px; padding:6px 10px; width:fit-content; }
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:8px; }
+  .stats-5{ grid-template-columns:repeat(5,1fr); }
+  .gauges{ display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-top:8px; }
+  .gauge{ --c:#0cce6b; --t:#018642; --k:rgba(12,206,107,.16); border:1.5px solid var(--line); border-radius:12px; padding:22px 12px 16px; display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; }
+  .gauge.g-mid{ --c:#ffa400; --t:#c33300; --k:rgba(255,164,0,.18); }
+  .gauge.g-bad{ --c:#ff4e42; --t:#eb0f00; --k:rgba(255,78,66,.16); }
+  .g-ring{ position:relative; width:96px; height:96px; border-radius:50%; background:var(--k); }
+  .g-ring svg{ width:100%; height:100%; transform:rotate(-90deg); }
+  .g-ring circle{ fill:none; stroke-width:7; }
+  .g-track{ stroke:var(--k); }
+  .g-arc{ stroke:var(--c); stroke-linecap:round; stroke-dasharray:var(--s) 100; animation:gFill 1.1s cubic-bezier(.2,.7,.2,1) both; }
+  .g-ring b{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:500; color:var(--t); font-variant-numeric:tabular-nums; }
+  .gauge span{ font-size:13px; color:var(--gray); line-height:1.35; }
+  @keyframes gFill{ from{ stroke-dasharray:0 100; } }
+  @media (prefers-reduced-motion:reduce){ .g-arc{ animation:none; } }
+  .stat{ border:1.5px solid var(--line); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:4px; }
+  .stat b{ font-size:32px; font-weight:800; color:var(--navy); }
+  .stat span{ font-size:13px; color:var(--gray); }
+  .sub-h{ font-family:'Geist',sans-serif; font-weight:700; font-size:15px; color:var(--navy); margin:26px 0 0; }
+  .stack-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:8px; }
+  .stack-grid > div{ border:1px solid var(--line); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:4px; }
+  .stack-grid b{ font-size:14px; color:var(--navy); }
+  .stack-grid span{ font-size:13.5px; line-height:1.45; color:var(--ink); }
+  .gallery-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:16px; }
+  .gallery-grid .img{ aspect-ratio:4/3; border-radius:12px; }
+  @media (max-width:760px){
+    .glance,.panels,.stats,.two-col,.stack-grid,.gallery-grid{ grid-template-columns:1fr 1fr; }
+    .gauges{ grid-template-columns:repeat(3,1fr); }
+  }
+
+  /* ---------- Modo edición de texto ---------- */
+  #edit-bar{ position:fixed; right:16px; bottom:16px; z-index:2000; display:flex; gap:8px; align-items:center;
+    background:rgba(15,45,107,.92); color:#fff; padding:8px 10px; border-radius:12px; font-size:12.5px; box-shadow:0 6px 24px rgba(15,23,42,.25); }
+  #edit-bar button{ font:inherit; font-weight:600; border:0; border-radius:8px; padding:6px 12px; cursor:pointer; background:#fff; color:var(--navy); }
+  #edit-bar button.on{ background:#22c55e; color:#fff; }
+  body.editing [data-edit]{ outline:1.5px dashed #22c55e; outline-offset:3px; cursor:text; }
+  body.editing [data-edit]:focus{ outline:2px solid #2563eb; background:#f0f7ff; }
+
+
+  /* ---------- Galería: tapa el case study y luego scroll horizontal ---------- */
+  .gallery-stage{
+    position:relative; z-index:4;
+    height:calc(100vh - 68px); min-height:560px;
+    background:#0D0B09; color:#fff; overflow:hidden;
+  }
+  .g-viewport{ position:absolute; inset:0; overflow:hidden; }
+  .g-track{ display:flex; height:100%; width:max-content; will-change:transform; }
+  .g-item{ flex:0 0 100vw; width:100vw; height:100%; margin:0; position:relative; overflow:hidden; background:#0D0B09; }
+  /* PARÁMETRO: posición vertical de las fotos de la galería.
+     50% = centrada · más alto (60%, 70%…) = la foto sube y se ve más su parte de abajo
+     · más bajo (40%, 30%…) = la foto baja y se ve más su parte de arriba.
+     Para una sola foto: <figure class="g-item" style="--g-img-y:70%"> */
+  .g-item{ --g-img-y:62%; }
+  .g-item img, .g-item video{ width:100%; height:100%; object-fit:cover; object-position:50% var(--g-img-y); display:block; }
+  .g-badge{ position:absolute; top:20px; left:clamp(20px,4vw,64px); z-index:3; display:flex; align-items:baseline; gap:10px;
+    padding:8px 14px; border-radius:999px; background:rgba(13,11,9,.88); border:1px solid #2a2410; backdrop-filter:blur(6px); pointer-events:none; }
+  .g-badge .num{ font-weight:700; font-size:12px; color:#C9A84C; }
+  .g-badge h2{ margin:0; font-weight:800; font-size:16px; color:#C9BBA0; }
+  .g-progress{ position:absolute; left:clamp(20px,4vw,64px); right:clamp(20px,4vw,64px); bottom:20px; height:3px; z-index:3; background:rgba(255,255,255,.25); border-radius:3px; overflow:hidden; pointer-events:none; }
+  .g-progress i{ display:block; height:100%; width:0; background:#fff; border-radius:3px; }
+  .gallery-stage .ph{ background:rgba(255,255,255,.10); border:0; }
+  .gallery-stage .ph::after{ color:#fff; font-weight:600; font-size:18px; }
+  .g-item.ph{ box-shadow:inset -1px 0 0 rgba(255,255,255,.35); }
+
+  /* Galería: controles al terminar el recorrido (aparecen en la última foto) */
+  .g-end{ position:absolute; left:50%; bottom:44px; transform:translate(-50%,12px); z-index:6; display:flex; gap:10px; align-items:center;
+    opacity:0; pointer-events:none; transition:opacity .35s ease, transform .35s ease; }
+  .g-end.show{ opacity:1; pointer-events:auto; transform:translate(-50%,0); }
+  .g-end button,.g-end a{ font:600 14px/1 'Geist',sans-serif; color:#C9BBA0; background:rgba(13,11,9,.88); border:1px solid #2a2410; border-radius:999px;
+    padding:13px 20px; cursor:pointer; text-decoration:none; backdrop-filter:blur(6px); display:inline-flex; align-items:center; gap:8px; }
+  .g-end button:hover,.g-end a:hover,.g-end button:focus-visible,.g-end a:focus-visible{ color:#0D0B09; background:#C9A84C; border-color:#C9A84C; outline:none; }
+  .g-end .g-close{ width:46px; height:46px; padding:0; justify-content:center; font-size:20px; }
+  @media (max-width:640px){ .g-end{ flex-wrap:wrap; justify-content:center; width:calc(100% - 32px); bottom:36px; } .g-end button,.g-end a{ padding:12px 16px; font-size:13px; } }
+
+  /* ---------- Galería: controles de edición (probar fotos / borrar) ---------- */
+  .g-editbar{ position:absolute; top:20px; right:clamp(20px,4vw,64px); z-index:5; display:flex; gap:8px; align-items:center; }
+  .g-editbar button{ font-family:'Geist',sans-serif; font-size:12px; font-weight:700; border:0; border-radius:999px; padding:8px 14px; cursor:pointer; background:rgba(255,255,255,.14); color:#fff; backdrop-filter:blur(6px); }
+  .g-editbar button:hover{ background:rgba(255,255,255,.26); }
+  .g-editbar button.save{ background:#C9A84C; color:#1a1406; }
+  .g-editbar button.save:hover{ background:#e0bd57; }
+  .g-editbar span{ font-size:11px; color:rgba(255,255,255,.6); }
+  .g-item-tools{ position:absolute; left:16px; bottom:16px; z-index:4; display:flex; gap:8px; }
+  .g-item-tools button, .g-item-tools label{ font-family:'Geist',sans-serif; font-size:12px; font-weight:600; border:0; border-radius:999px; padding:7px 12px; cursor:pointer; background:rgba(15,15,15,.55); color:#fff; backdrop-filter:blur(6px); display:inline-block; }
+  .g-item-tools button:hover, .g-item-tools label:hover{ background:rgba(15,15,15,.78); }
+  .g-item-tools button.g-del{ background:rgba(185,40,40,.65); }
+  .g-item-tools button.g-del:hover{ background:rgba(185,40,40,.9); }
+  .g-item-tools input[type=file]{ display:none; }
+
+  /* Galería: panel para ordenar arrastrando miniaturas */
+  .g-order{ position:absolute; left:clamp(20px,4vw,64px); right:clamp(20px,4vw,64px); bottom:40px; z-index:6; padding:12px 14px 14px; border-radius:14px; background:rgba(13,11,9,.82); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.14); }
+  .g-order[hidden]{ display:none; }
+  .g-order p{ margin:0 0 10px; font-family:'Geist',sans-serif; font-size:12px; font-weight:600; color:rgba(255,255,255,.7); }
+  .g-order-list{ display:flex; gap:10px; overflow-x:auto; padding-bottom:2px; }
+  .g-thumb{ position:relative; flex:0 0 auto; width:132px; height:76px; border-radius:8px; overflow:hidden; cursor:grab; outline:2px solid transparent; outline-offset:2px; user-select:none; background:#000; }
+  .g-thumb:active{ cursor:grabbing; }
+  .g-thumb img{ width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; }
+  .g-thumb b{ position:absolute; left:6px; top:6px; min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:rgba(15,15,15,.7); color:#fff; font:700 11px/20px 'Geist',sans-serif; text-align:center; pointer-events:none; }
+  .g-thumb.dragging{ opacity:.35; outline-color:#C9A84C; }
+
+
+  /* ---------- Paneles que se tapan entre sí (el sidebar queda fijo) ---------- */
+  .slide{
+    position:sticky; top:68px;
+    background:#fff;
+    min-height:calc(100vh - 68px);
+    margin:0 -20px; padding:36px 20px 56px;
+    border-radius:22px 22px 0 0;
+    box-shadow:0 -16px 36px rgba(15,23,42,.09);
+  }
+  .slide > .section:first-child{ padding-top:0; }
+  .slide.intro{ padding-top:0; border-radius:0; box-shadow:none; min-height:0; position:relative; }
+  /* Mismo margen entre secciones que el caso de Sikua Tours */
+  .slide{ padding-bottom:40vh !important; }
+  .slide.intro{ padding-bottom:20vh !important; }
+  .main::after{ content:""; display:block; height:40vh; }
+
+
+  /* ---------- Design system (sección) ---------- */
+  .ds-h{ font-size:15px; font-weight:700; color:var(--navy); margin:28px 0 10px; padding-top:18px; border-top:1px solid var(--line); }
+  .ds-cap{ font-size:12px !important; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--gray) !important; margin:10px 0 8px !important; }
+  .ds-swatches{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .ds-swatch{ display:flex; flex-direction:column; gap:3px; font-size:12px; }
+  .ds-swatch i{ display:block; height:64px; border-radius:var(--radius-md); border:1px solid rgba(15,23,42,.08); margin-bottom:4px; }
+  .ds-swatch b{ font-size:12.5px; color:var(--navy); }
+  .ds-swatch span{ color:var(--gray); font-variant-numeric:tabular-nums; }
+  .ds-swatch em{ font-style:normal; color:var(--ink); line-height:1.35; }
+  .ds-aa{ text-decoration:none; align-self:flex-start; font-size:10.5px; font-weight:600; color:#166534; background:#dcfce7; padding:2px 7px; border-radius:var(--radius-pill); margin-top:2px; }
+  .ds-types{ display:flex; flex-direction:column; }
+  .ds-type{ display:flex; align-items:baseline; justify-content:space-between; gap:20px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .ds-type > div{ display:flex; flex-direction:column; gap:2px; flex:0 0 150px; }
+  .ds-type b{ font-size:12.5px; color:var(--navy); }
+  .ds-type div span{ font-size:11.5px; color:var(--gray); }
+  .ds-type > span{ text-align:right; min-width:0; }
+  .ds-two{ display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .ds-spaces{ display:flex; flex-direction:column; gap:8px; }
+  .ds-space{ display:flex; align-items:center; gap:10px; font-size:12px; color:var(--gray); }
+  .ds-space i{ display:block; height:12px; background:var(--blue); border-radius:3px; }
+  .ds-radii{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .ds-radii > div{ display:flex; flex-direction:column; gap:6px; font-size:11.5px; color:var(--gray); }
+  .ds-radii i{ display:block; height:52px; background:var(--chip-bg); border:1.5px solid var(--blue); }
+  .ds-states{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px 12px; }
+  .ds-states > div{ display:flex; flex-direction:column; gap:6px; }
+  .ds-states .btn{ display:block; cursor:default; }
+  .ds-states em, .ds-comp em{ font-style:normal; font-size:11.5px; color:var(--gray); }
+  .ds-pill{ display:inline-block; background:var(--blue); color:#fff; font-weight:600; font-size:13.5px; padding:8px 14px; border-radius:50px; }
+  /* Botones reales de fraganciaurbanacr.com (.btn-gold / .btn-gold-solid / .btn-dark / .btn-wa) */
+  .btn-fu{ display:inline-flex; align-items:center; gap:8px; font-family:'Geist',sans-serif; font-size:12px; letter-spacing:.12em; text-transform:uppercase; padding:12px 24px; border-radius:4px; cursor:default; }
+  .btn-fu-gold{ background:transparent; color:var(--blue); border:1px solid var(--blue); }
+  .btn-fu-gold-solid{ background:var(--blue); color:#0D0B09; border:1px solid var(--blue); }
+  .btn-fu-dark{ background:#1c160e; color:#E8E0D0; border:1px solid rgba(201,168,76,.3); }
+  .btn-fu-wa{ background:#25D366; color:#fff; border:1px solid #25D366; }
+
+  /* Matriz de estados de botones (sobre fondo oscuro, lista para exportar) */
+  .btn-matrix{ background:#0D0B09; border-radius:12px; padding:22px 22px 18px; margin-top:6px; }
+  .btn-matrix .bm-grid{ display:grid; grid-template-columns:92px repeat(4,1fr); gap:18px 14px; align-items:center; }
+  .btn-matrix .bm-h{ font:600 10.5px/1.2 'Geist',sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#C9A84C; }
+  .btn-matrix .bm-h small{ display:block; margin-top:3px; font:400 10.5px/1.3 'Geist',sans-serif; letter-spacing:0; text-transform:none; color:#857a68; }
+  .btn-matrix .bm-row{ font:600 11.5px/1.3 'Geist',sans-serif; color:#E8E0D0; }
+  .btn-matrix .bm-row small{ display:block; font-weight:400; font-size:10.5px; color:#857a68; }
+  .btn-matrix .bm{ display:inline-flex; align-items:center; justify-content:center; width:100%; font-family:'Geist',sans-serif; font-size:11px; letter-spacing:.1em; text-transform:uppercase; padding:11px 8px; border-radius:4px; border:1px solid transparent; white-space:nowrap; cursor:default; }
+  .bm-gold{ background:transparent; color:#C9A84C; border-color:#C9A84C; }
+  .bm-gold.is-hover{ background:#C9A84C; color:#0D0B09; }
+  .bm-gold.is-press{ background:rgba(201,168,76,.22); color:#C9A84C; transform:translateY(1px); }
+  .bm-solid{ background:#C9A84C; color:#0D0B09; border-color:#C9A84C; }
+  .bm-solid.is-hover{ background:#E8D5A3; border-color:#E8D5A3; }
+  .bm-solid.is-press{ background:#B8962E; border-color:#B8962E; transform:translateY(1px); }
+  .bm-dark{ background:#2A2520; color:#E8E0D0; border-color:rgba(201,168,76,.2); }
+  .bm-dark.is-hover{ border-color:#C9A84C; color:#C9A84C; }
+  .bm-dark.is-press{ background:#1c160e; border-color:#C9A84C; color:#C9A84C; transform:translateY(1px); }
+  .bm-wa{ background:#25D366; color:#fff; border-color:#25D366; }
+  .bm-wa.is-hover{ background:#1ebe5c; border-color:#1ebe5c; }
+  .bm-wa.is-press{ background:#17a84f; border-color:#17a84f; transform:translateY(1px); }
+  .btn-matrix .is-focus{ outline:3px solid #C9A84C; outline-offset:3px; }
+  .btn-matrix .is-disabled{ opacity:.4; }
+  .btn-matrix .bm-note{ margin:16px 0 0; font:400 11px/1.45 'Geist',sans-serif; color:#857a68; }
+  @media (max-width:760px){ .btn-matrix .bm-grid{ grid-template-columns:70px repeat(4,1fr); gap:14px 8px; } .btn-matrix .bm{ font-size:9px; padding:9px 4px; letter-spacing:.04em; } }
+
+  /* Diseño gráfico */
+  .dg-logos{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:6px; }
+  .dg-logo{ display:flex; flex-direction:column; gap:8px; }
+  .dg-tile{ border-radius:12px; aspect-ratio:16/10; display:flex; align-items:center; justify-content:center; padding:18px; border:1px solid var(--line); overflow:hidden; }
+  .dg-tile img{ max-width:100%; max-height:100%; display:block; }
+  .dg-tile.dark{ background:#0D0B09; border-color:#0D0B09; }
+  .dg-tile.black{ background:#000; border-color:#000; }
+  .dg-tile.gold{ background:#C9A84C; border-color:#C9A84C; }
+  .dg-tile.light{ background:#F5F0E8; }
+  .dg-ink{ filter:brightness(0); }
+  .dg-ink-white{ filter:brightness(0) invert(1); }
+  .dg-logo em{ font-style:normal; font-size:11.5px; color:var(--gray); line-height:1.4; }
+  .dg-logo em b{ color:var(--navy); font-weight:700; }
+  .dg-hl{ background:#0D0B09; border-radius:12px; padding:26px 22px 20px; display:flex; justify-content:space-around; gap:14px; flex-wrap:wrap; }
+  .dg-hl figure{ margin:0; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .dg-hl img{ width:88px; height:88px; border-radius:50%; display:block; }
+  .dg-hl figcaption{ font:500 12px/1.2 'Geist',sans-serif; color:#C9BBA0; }
+  .dg-posts{ display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-top:6px; }
+  .dg-posts figure{ margin:0; }
+  .dg-posts img{ width:100%; height:auto; display:block; border-radius:12px; border:1px solid var(--line); }
+  .dg-posts figcaption{ font-size:12.5px; color:var(--gray); margin-top:8px; line-height:1.4; }
+  .dg-posts figcaption b{ color:var(--navy); font-weight:700; }
+  @media (max-width:760px){ .dg-logos{ grid-template-columns:1fr 1fr; } }
+  .ds-comps{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .ds-comp{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; }
+  .ds-comp .stat b{ font-size:26px; }
+  .ds-badge{ display:flex; align-items:center; gap:10px; }
+  .ds-badge-icon{ width:32px; height:32px; border-radius:50%; background:var(--chip-bg); flex-shrink:0; }
+  .ds-badge b{ display:block; font-size:12.5px; color:var(--ink); }
+  .ds-badge small{ display:block; font-size:11px; color:var(--gray); }
+  .ds-review-stars{ color:#f59e0b; font-size:13px; letter-spacing:1px; }
+  .ds-review span{ display:block; font-size:11.5px; color:#10b981; font-weight:600; margin-top:2px; }
+  .ds-grid-specs{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .ds-grid-card{ background:var(--chip-bg); border-radius:12px; padding:14px 16px; }
+  .ds-grid-card b{ display:block; font-size:12.5px; color:var(--ink); margin-bottom:4px; }
+  .ds-grid-card span{ display:block; font-size:11.5px; color:var(--gray); line-height:1.4; }
+  .ds-icons{ display:flex; flex-wrap:wrap; gap:14px; }
+  .ds-icon-tile{ display:flex; flex-direction:column; align-items:center; gap:6px; width:64px; }
+  .ds-icon-chip{ width:48px; height:48px; border-radius:50%; background:var(--chip-bg); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .ds-icon-chip svg{ width:22px; height:22px; }
+  .ds-icon-tile span{ font-size:10.5px; color:var(--gray); text-align:center; }
+  @media (max-width:760px){ .ds-grid-specs{ grid-template-columns:1fr; } }
+  .ds-code{ margin:0; padding:16px 18px; background:#0f172a; color:#dbe4ff; border-radius:var(--radius-md); font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; overflow:auto; }
+  .ds-ph{ height:220px; margin-top:20px; border-radius:var(--radius-md); }
+  /* estados reales de los botones */
+  .btn{ transition:background .15s, box-shadow .15s; }
+  .btn-solid:hover, .btn-solid.is-hover{ background:var(--navy-hover); }
+  .btn-outline:hover, .btn-outline.is-hover{ background:var(--chip-bg); }
+  .btn:focus-visible, .btn.is-focus{ outline:2px solid var(--blue); outline-offset:2px; }
+  @media (max-width:760px){ .ds-swatches{ grid-template-columns:repeat(2,1fr); } .ds-two,.ds-comps{ grid-template-columns:1fr; } .ds-states{ grid-template-columns:1fr 1fr; } }
+
+  @media (max-width:1180px){
+    .case-study{ flex-direction:column; }
+    .sidebar{ position:static; width:100%; }
+  }
+
+  .nav-links a.nav-back{ border:1px solid #2a2410; }
+  .g-bar{ position:absolute; top:20px; right:clamp(20px,4vw,64px); z-index:7; display:flex; gap:8px; align-items:center; font-family:'Geist',sans-serif; }
+  .g-bar button{ font:700 12px 'Geist',sans-serif; border:0; border-radius:999px; padding:8px 14px; cursor:pointer; background:rgba(13,11,9,.88); color:#C9BBA0; border:1px solid #2a2410; }
+  .g-bar button.save{ background:#C9A84C; color:#1a1406; border-color:#C9A84C; }
+  .g-bar span{ font-size:11px; color:rgba(255,255,255,.75); }
+</style>
+</head>
+<body>
+
+  <!-- ===== Frame 1 — Logo 3D flotando ===== -->
+  <header class="site-header">
+    <nav class="nav-inner">
+      <a href="#" class="nav-logo">
+        <canvas id="logo-3d-canvas" width="104" height="104"></canvas>
+        <img class="nav-wordmark-img" src="img/gallery/fu/logo-nav.webp" alt="Fragancia Urbana" width="372" height="108">
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html?s=proyectos" class="nav-back">← Proyectos</a></li>
+        <li><a href="#">Inicio</a></li>
+        <li><a href="#problema">El problema</a></li>
+        <li><a href="#solucion">La solución</a></li>
+        <li><a href="#stack">Stack y decisiones</a></li>
+        <li><a href="https://fraganciaurbanacr.com" target="_blank" rel="noopener" class="btn-nav">Ver sitio en vivo ↗</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div id="frame-logo">
+    <div class="hero-shader-bg"><canvas id="heroShaderCanvas"></canvas></div>
+    <script>
+// ---- Hero shader background: EDITA ESTOS PARÁMETROS A GUSTO ----
+const HERO_SHADER_CONFIG = {
+  color: '#C9A84C',   // color del shader en hex. Cambia este valor y listo.
+  opacity: 0.03,       // 0 = invisible, 1 = opacidad total. También puedes tocar --shader-opacity en el CSS.
+  scale: 0.5,          // tamaño de las ondas: más bajo = ondas más grandes/zoom, más alto = más chicas
+  speed: 1.0,           // velocidad de la animación
+};
+function heroShaderHexToRGB(hex){
+  const h = hex.replace('#', '');
+  const r = parseInt(h.substring(0,2), 16) / 255;
+  const g = parseInt(h.substring(2,4), 16) / 255;
+  const b = parseInt(h.substring(4,6), 16) / 255;
+  return [r, g, b];
+}
+const HERO_SHADER_SAVE_KEY = 'fu-case-study-hero-shader-config';
+
+HERO_SHADER_CONFIG.colorRGB = heroShaderHexToRGB(HERO_SHADER_CONFIG.color);
+document.documentElement.style.setProperty('--shader-opacity', HERO_SHADER_CONFIG.opacity);
+
+
+// ---- Hero shader background (plain WebGL2 canvas, no third-party element) ----
+(function initHeroShader(){
+  const canvas = document.getElementById('heroShaderCanvas');
+  if (!canvas) return;
+  const gl = canvas.getContext('webgl2');
+  if (!gl) { console.warn('[hero-shader] WebGL2 no disponible, se omite el fondo.'); return; }
+
+  const vertSrc = `#version 300 es
+  in vec2 a_pos;
+  void main(){ gl_Position = vec4(a_pos, 0.0, 1.0); }`;
+
+  const fragSrc = `#version 300 es
+  precision highp float;
+  out vec4 glFragColor;
+  uniform vec2 u_resolution;
+  uniform float u_time;
+  uniform vec3 u_color;
+  uniform float u_scale;
+  uniform float u_speed;
+  void main() {
+    vec2 st = gl_FragCoord.xy/u_resolution.xy;
+    float mr = min(u_resolution.x, u_resolution.y);
+    vec2 uv = (st.xy * 2.0 - 1.0) * u_resolution.xy / mr;
+    uv *= (1.0-u_scale) * 2.;
+    float d = -u_time * 0.5 * u_speed;
+    float a = 0.0;
+    for (float i = 0.0; i < 8.0; ++i) {
+      a += cos(i - d - a * uv.x);
+      d += sin(uv.y * i + a);
+    }
+    d += u_time * 0.5 * u_speed;
+    // Fondo negro con destellos dorados: en vez de modular un arcoiris plano,
+    // el mismo patron se usa como mascara de brillo sobre negro puro.
+    float pattern = cos(d) * 0.5 + cos(a) * 0.5;
+    float glow = pow(clamp(pattern, 0.0, 1.0), 5.0);
+    float sparkle = pow(clamp(cos(d * 1.7 + a) * 0.5 + 0.5, 0.0, 1.0), 10.0);
+    vec3 col = u_color * (glow * 0.8 + sparkle * 1.4);
+    glFragColor = vec4(col, 1.0);
+  }`;
+
+  function compile(type, src){
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)){
+      console.error('[hero-shader] error de compilación:', gl.getShaderInfoLog(sh));
+      gl.deleteShader(sh);
+      return null;
+    }
+    return sh;
+  }
+
+  const vs = compile(gl.VERTEX_SHADER, vertSrc);
+  const fs = compile(gl.FRAGMENT_SHADER, fragSrc);
+  if (!vs || !fs) return;
+
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)){
+    console.error('[hero-shader] error de link:', gl.getProgramInfoLog(prog));
+    return;
+  }
+
+  const posBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const aPos = gl.getAttribLocation(prog, 'a_pos');
+
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+  const uRes   = gl.getUniformLocation(prog, 'u_resolution');
+  const uTime  = gl.getUniformLocation(prog, 'u_time');
+  const uColor = gl.getUniformLocation(prog, 'u_color');
+  const uScale = gl.getUniformLocation(prog, 'u_scale');
+  const uSpeed = gl.getUniformLocation(prog, 'u_speed');
+
+
+  function resize(){
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width  = Math.max(1, Math.round(rect.width  * dpr));
+    canvas.height = Math.max(1, Math.round(rect.height * dpr));
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let raf = null;
+  const start = performance.now();
+  function frame(now){
+    const t = (now - start) / 1000;
+    gl.useProgram(prog);
+    gl.bindVertexArray(vao);
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uTime, t);
+    gl.uniform3fv(uColor, HERO_SHADER_CONFIG.colorRGB);
+    gl.uniform1f(uScale, HERO_SHADER_CONFIG.scale);
+    gl.uniform1f(uSpeed, HERO_SHADER_CONFIG.speed);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+
+  // Pause when off-screen to save battery, resume on view
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { if (!raf) raf = requestAnimationFrame(frame); }
+      else { if (raf) { cancelAnimationFrame(raf); raf = null; } }
+    });
+  }, { threshold: 0.01 });
+  io.observe(canvas);
+})();
+    </script>
+    <div id="stage"></div>
+    <div id="loading">Cargando modelo…</div>
+    <div id="frame-logo-tagline"></div>
+  </div>
+
+  <!-- ===== Frame 2 — Escritorio: grabación navegando fraganciaurbanacr.com =====
+       Mismo video dos veces: una copia de fondo, agrandada y borrosa, llena el
+       ancho completo; la copia nítida va encima, sin recortarse. ===== -->
+  <div id="frame-escritorio">
+    <video class="escritorio-bg" data-src="img/gallery/fu/sitioweb-fu1.mp4" poster="img/gallery/fu/sitioweb-fu1-poster.webp" preload="none" muted loop playsinline aria-hidden="true" tabindex="-1"></video>
+    <div class="escritorio-scrim"></div>
+    <video id="escritorio-video" class="escritorio-fg" data-src="img/gallery/fu/sitioweb-fu1.mp4" poster="img/gallery/fu/sitioweb-fu1-poster.webp" preload="none" muted loop playsinline controls controlslist="nodownload noremoteplayback"></video>
+  </div>
+  <script>
+    // Mantiene las dos copias del video sincronizadas en el tiempo.
+    (function(){
+      var fg = document.getElementById('escritorio-video');
+      var bg = document.querySelector('.escritorio-bg');
+      if (!fg || !bg) return;
+      // El video (1,9 MB) se pide recién cuando la sección está a una pantalla de distancia.
+      function cargar(){ [bg, fg].forEach(function(v){ if (!v.src) { v.src = v.dataset.src; v.load(); } }); fg.play().catch(function(){}); }
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function(e){ if (e[0].isIntersecting) { cargar(); io.disconnect(); } }, { rootMargin: '100% 0px' });
+        io.observe(document.getElementById('frame-escritorio'));
+      } else { cargar(); }
+      fg.addEventListener('play', function(){ bg.currentTime = fg.currentTime; bg.play().catch(function(){}); });
+      fg.addEventListener('pause', function(){ bg.pause(); });
+      fg.addEventListener('seeked', function(){ bg.currentTime = fg.currentTime; });
+    })();
+  </script>
+
+  <!-- ===== Case study content (tal como está en Figma) ===== -->
+  <div class="case-study">
+    <aside class="sidebar">
+      <a class="back-link" href="index.html?s=proyectos">← Volver al portafolio</a>
+      <div class="brand">
+        <span class="wordmark">Fragancia Urbana</span>
+      </div>
+      <span class="role-eyebrow">E-COMMERCE · UX/UI · DEV</span>
+      <nav class="nav">
+        <a href="#problema">El problema</a>
+        <a href="#solucion">La solución</a>
+        <a href="#proceso">Decisiones de diseño</a>
+        <a href="#sistema">Design system</a>
+        <a href="#diseno-grafico">Diseño gráfico</a>
+        <a href="#resultados">Resultados</a>
+        <a href="#rol">Mi rol</a>
+        <a href="#arquitectura">Arquitectura</a>
+        <a href="#stack">Stack</a>
+        <a href="#galeria">Galería</a>
+      </nav>
+      <div class="tags">
+        <span class="tag-chip">Vanilla JS</span>
+        <span class="tag-chip">GSAP</span>
+        <span class="tag-chip">Three.js</span>
+        <span class="tag-chip">Cloudflare Workers</span>
+        <span class="tag-chip">Blender</span>
+        <span class="tag-chip">WhatsApp</span>
+        <span class="tag-chip">SINPE</span>
+      </div>
+      <div class="actions">
+        <a class="btn btn-solid" href="https://fraganciaurbanacr.com" target="_blank" rel="noopener">Ver sitio en vivo ↗</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="slide intro">
+      <div class="hero-image" style="background:var(--img-bg);border-radius:12px;height:380px;overflow:hidden;"><img src="img/gallery/fu/hero-general.webp" alt="Página de inicio de Fragancia Urbana" style="width:100%;height:100%;object-fit:cover;display:block;object-position:center 22%;"></div>
+
+      <div class="head">
+        <span class="eyebrow">CASE STUDY · E-COMMERCE + 3D + FRONTEND</span>
+        <h1 class="title">Fragancia Urbana</h1>
+        <p class="tagline">Perfumes 100% originales en Costa Rica, sin pasarela de pago ni intermediarios de por medio.</p>
+        <p class="lead">Tienda en línea de perfumes originales construida de punta a punta para el cliente, sobre una marca ya existente: propuesta de sitio, catálogo, carrito, animación del logo 3D en Three.js y un flujo de pedido que termina en WhatsApp o SINPE en vez de en una pasarela de tarjeta. Diseñé y desarrollé el frontend y la infraestructura completos, y hoy lo uso como base reutilizable para los próximos marketplaces que estoy armando.</p>
+
+        <dl class="glance">
+          <div><dt>Rol</dt><dd>UX/UI + desarrollo</dd></div>
+          <div><dt>Alcance</dt><dd>Sitio completo, de punta a punta</dd></div>
+          <div><dt>Estado</dt><dd>Activo</dd></div>
+          <div><dt>Mercado</dt><dd>Costa Rica · GAM + envíos nacionales</dd></div>
+        </dl>
+      </div>
+      </div>
+
+      <div class="slide"><section class="section" id="problema">
+        <span class="num">01</span>
+        <h2>El problema</h2>
+        <p>Fragancia Urbana ya tenía marca y llevaba más de un año vendiendo, pero sin una dirección de marca: publicaba en formatos distintos cada vez, dependía de las recomendaciones de boca en boca para conseguir clientes nuevos, y quien preguntaba por un producto lo hacía a ciegas por WhatsApp, porque no existía un catálogo.</p>
+        <div class="two-col">
+          <div class="pain"><h3>Cliente</h3><p>Pregunta por productos a ciegas por WhatsApp — sin catálogo, sin ver precios ni opciones antes de escribir.</p></div>
+          <div class="pain"><h3>Negocio</h3><p>Tenía marca pero no una dirección de marca: publicaciones con formato distinto cada vez, y dependía del boca a boca para crecer.</p></div>
+        </div>
+      </section>
+      </div>
+
+      <div class="slide"><section class="section" id="solucion">
+        <span class="num">02</span>
+        <h2>La solución</h2>
+        <p>Una tienda en línea simple, sin fricción de pago, pensada para cómo el mercado costarricense realmente compra y confirma pedidos.</p>
+        <div class="panels">
+          <div class="panel-card"><h3>Cliente</h3><p>Navega el catálogo y agrega al carrito sin crear cuenta; el pago se coordina después por WhatsApp o SINPE, sin ingresar datos de tarjeta en el sitio.</p></div>
+          <div class="panel-card"><h3>Administrador</h3><p>Recibe cada pedido como notificación y actualiza su estado (cotización enviada, pago recibido, enviado) para darle seguimiento sin pasarela de pago.</p></div>
+          <div class="panel-card"><h3>Catálogo</h3><p>Fichas de producto con fotografía propia e información real de notas y precios, pensadas para convertir sin necesitar iniciar sesión.</p></div>
+        </div>
+      </section>
+
+      <div class="panel-scrolls">
+        <div class="panel-scroll-group">
+          <div class="panel-scroll-label"><span class="ptitle">Catálogo</span><span class="pcount">Catálogo · Búsqueda · Resultados · Ficha · Admin — scroll lateral, clic para ampliar</span></div>
+          <div class="panel-scroll-track zoomable">
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/fu/fu-catalogo.webp" alt="Catálogo de la tienda con pestañas por categoría, buscador, filtros de género y marca" loading="lazy"></div>
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/fu/fu-busqueda.webp" alt="Buscador con sugerencias en vivo por nombre o marca, con precios" loading="lazy"></div>
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/fu/fu-busqueda-resultados.webp" alt="Resultados de buscar «dior homme»: aparecen los 4 productos que coinciden, con precio y botón de agregar" loading="lazy"></div>
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/fu/fu-ficha.webp" alt="Ficha de producto con precio, cantidad, agregar al carrito y comprar ahora" loading="lazy"></div>
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/fu/fu-admin-pedido.webp" alt="Panel de administrador: el pedido recibido aparece con cliente, producto, total, contacto y estado" loading="lazy"></div>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <div class="slide"><section class="section" id="proceso">
+        <span class="num">03</span>
+        <h2>Decisiones de diseño</h2>
+        <div class="decision">
+          <span class="d-n">A</span>
+          <div>
+            <h3>Pedido por WhatsApp, no pasarela de pago</h3>
+            <p>El negocio solo acepta efectivo o SINPE móvil. En vez de forzar una pasarela de tarjeta que no se iba a usar, el flujo de compra termina en una notificación al administrador: el pedido se cierra por WhatsApp o correo, sin la fricción de un checkout que no aplicaba.</p>
+          </div>
+        </div>
+        <div class="decision">
+          <span class="d-n">B</span>
+          <div>
+            <h3>Pensado para adultos de 35 a 50 años en Costa Rica</h3>
+            <p>El público objetivo son adultos costarricenses de 35 a 50 años, así que la interfaz y las gráficas están enfocadas en ellos: lectura clara, jerarquía simple y un flujo de compra directo, sin recorridos largos ni elementos que distraigan.</p>
+          </div>
+        </div>
+        <div class="decision">
+          <span class="d-n">C</span>
+          <div>
+            <h3>Negro y oro para transmitir lujo</h3>
+            <p>Toda la temática del sitio gira en torno al negro y el dorado: un fondo oscuro con acentos metálicos que comunica exclusividad y le da a las fragancias el aire de un producto premium.</p>
+          </div>
+        </div>
+        <div class="decision">
+          <span class="d-n">D</span>
+          <div>
+            <h3>Velocidad primero, sobre todo en móvil</h3>
+            <p>El logo 3D en Three.js gira en escritorio como firma de marca, pero en móvil se priorizó la velocidad y se pausaron las animaciones en general. Además, la carga inicial del sitio ronda los 500 KB, con los archivos servidos comprimidos.</p>
+          </div>
+        </div>
+        <div class="decision">
+          <span class="d-n">E</span>
+          <div>
+            <h3>Accesibilidad integrada, no como extra</h3>
+            <p>Para un público de 35 a 50 años, el sitio incluye un widget de accesibilidad con perfiles listos (visión, cognitivo, fotosensibilidad, TDAH y dislexia) y ajustes sueltos: tamaño de texto y espaciado, fuentes legibles, guía y modo de lectura, alto contraste, subrayado de enlaces, navegación por teclado y un interruptor para detener las animaciones. Además, el sitio se puede cambiar entre español e inglés con un botón en la barra de navegación.</p>
+          </div>
+        </div>
+        <div class="image-row zoomable" style="padding-bottom:160px;">
+          <figure class="shot"><div class="frame"><img src="img/gallery/fu/fu-carrito.webp" alt="Carrito con opciones de envío o retiro en sucursal, sin datos de tarjeta" loading="lazy"></div><figcaption><b>A.</b> Carrito sin pasarela: envío o retiro, y el pago se coordina después.</figcaption></figure>
+          <figure class="shot"><div class="frame"><img src="img/gallery/fu/fu-hero.webp" alt="Portada con fondo oscuro, tipografía serif y detalles dorados" loading="lazy"></div><figcaption><b>C.</b> Portada en negro y oro, con buscador a la vista.</figcaption></figure>
+          <figure class="shot"><div class="frame"><img src="img/gallery/fu/fu-accesibilidad.webp" alt="Panel de accesibilidad con perfiles de visión, cognitivo, fotosensibilidad, TDAH y dislexia" loading="lazy"></div><figcaption><b>E.</b> Widget de accesibilidad con perfiles listos, y botón de idioma (EN) en la barra.</figcaption></figure>
+        </div>
+      </section>
+      </div>
+
+      <div class="slide">
+<section class="section" id="sistema">
+        <span class="num">04</span>
+        <h2>Design system</h2>
+        <p>El sitio se construyó directamente en código: la paleta, la tipografía y los componentes están definidos como variables CSS, así que cambiar un valor cambia toda la interfaz sin tocar cada página una por una.</p>
+
+        <h3 class="ds-h">Color</h3>
+        <div class="ds-swatches"><div class="ds-swatch"><i style="background:#0D0B09"></i><b>--dark</b><span>#0D0B09</span><em>Marca y títulos</em></div><div class="ds-swatch"><i style="background:#C9A84C"></i><b>--gold</b><span>#C9A84C</span><em>Acciones y acentos</em></div><div class="ds-swatch"><i style="background:#E8D5A3"></i><b>--gold-light</b><span>#E8D5A3</span><em>Detalles y hover</em></div><div class="ds-swatch"><i style="background:#F5F0E8"></i><b>--cream</b><span>#F5F0E8</span><em>Fondos y tarjetas</em></div><div class="ds-swatch"><i style="background:#968C7C"></i><b>--text-muted</b><span>#968C7C</span><em>Texto secundario</em></div><div class="ds-swatch"><i style="background:#FAF7F2"></i><b>--white</b><span>#FAF7F2</span><em>Blanco cálido</em></div></div>
+
+        <h3 class="ds-h">Tipografía · Cormorant Garamond + Geist</h3>
+        <div class="ds-types"><div class="ds-type"><div><b>Título</b><span>40 / 600 · Cormorant</span></div><span style="font:600 40px/1.1 'Cormorant Garamond',serif;color:var(--navy)">Fragancia Urbana</span></div><div class="ds-type"><div><b>Sección (h2)</b><span>23 / 600 · Cormorant</span></div><span style="font:600 23px/1.2 'Cormorant Garamond',serif;color:var(--navy)">El problema</span></div><div class="ds-type"><div><b>Subtítulo</b><span>20 / 400 italic · Cormorant</span></div><span style="font:italic 400 20px/1.3 'Cormorant Garamond',serif;color:var(--blue)">Perfumes 100% originales</span></div><div class="ds-type"><div><b>Lead</b><span>15.5 / 400 · Geist</span></div><span style="font:400 15.5px/1.55 'Geist',sans-serif;color:var(--ink)">Texto de introducción con más aire.</span></div><div class="ds-type"><div><b>Cuerpo</b><span>15 / 400 · Geist</span></div><span style="font:400 15px/1.55 'Geist',sans-serif;color:var(--ink)">Texto corrido de las secciones.</span></div><div class="ds-type"><div><b>Meta</b><span>12.5 / 400 · Geist</span></div><span style="font:400 12.5px/1.4 'Geist',sans-serif;color:var(--gray)">Costa Rica · envíos nacionales</span></div><div class="ds-type"><div><b>Etiqueta</b><span>11 / 600 · caps · Geist</span></div><span style="font:600 11px/1.4 'Geist',sans-serif;color:var(--gray);letter-spacing:.06em;text-transform:uppercase">Rol</span></div></div>
+
+        <h3 class="ds-h">Espaciado y forma</h3>
+        <div class="ds-two">
+          <div>
+            <p class="ds-cap">Escala de espaciado (px)</p>
+            <div class="ds-spaces"><div class="ds-space"><i style="width:4px"></i><span>4</span></div><div class="ds-space"><i style="width:8px"></i><span>8</span></div><div class="ds-space"><i style="width:12px"></i><span>12</span></div><div class="ds-space"><i style="width:16px"></i><span>16</span></div><div class="ds-space"><i style="width:24px"></i><span>24</span></div><div class="ds-space"><i style="width:36px"></i><span>36</span></div><div class="ds-space"><i style="width:56px"></i><span>56</span></div></div>
+          </div>
+          <div>
+            <p class="ds-cap">Radios (tokens reales del sitio)</p>
+            <div class="ds-radii">
+              <div><i style="border-radius:4px"></i><span>4 · --radius</span></div>
+              <div><i style="border-radius:8px"></i><span>8 · --radius-lg</span></div>
+              <div><i style="border-radius:var(--radius-pill)"></i><span>pill · chips y nav</span></div>
+            </div>
+          </div>
+        </div>
+
+<h3 class="ds-h">Componentes</h3>
+        <p class="ds-cap">Botones reales del sitio (fraganciaurbanacr.com/tienda)</p>
+        <div class="ds-states">
+          <div><span class="btn-fu btn-fu-gold">Cargar más productos</span><em>.btn-gold — secundario, outline</em></div>
+          <div><span class="btn-fu btn-fu-gold-solid"><svg width="14" height="14" viewBox="0 0 25 25" fill="none"><path d="M16.6667 10.4165C16.6667 11.5217 16.2277 12.5816 15.4463 13.363C14.6649 14.1445 13.6051 14.5835 12.5 14.5835C11.3949 14.5835 10.3351 14.1445 9.55372 13.363C8.77232 12.5816 8.33333 11.5217 8.33333 10.4165M3.23181 6.28511H21.7672M3.54167 5.69425C3.2712 6.05489 3.125 6.49354 3.125 6.94435V20.834C3.125 21.3866 3.34449 21.9165 3.73519 22.3073C4.12589 22.698 4.6558 22.9175 5.20833 22.9175H19.7917C20.3442 22.9175 20.8741 22.698 21.2648 22.3073C21.6555 21.9165 21.875 21.3866 21.875 20.834V6.94435C21.875 6.49354 21.7288 6.05489 21.4583 5.69425L19.375 2.9159C19.1809 2.65714 18.9293 2.44711 18.64 2.30246C18.3507 2.15781 18.0318 2.0825 17.7083 2.0825H7.29167C6.96824 2.0825 6.64925 2.15781 6.35997 2.30246C6.07069 2.44711 5.81906 2.65714 5.625 2.9159L3.54167 5.69425Z" stroke="#0D0B09" stroke-width="2" stroke-linecap="round"/></svg>Comprar ahora</span><em>.btn-gold-solid — principal, con ícono</em></div>
+          <div><span class="btn-fu btn-fu-dark">Agregar al carrito</span><em>.btn-dark — sobre fondo oscuro</em></div>
+          <div><span class="btn-fu btn-fu-wa">Enviar por WhatsApp</span><em>.btn-wa — acción de contacto</em></div>
+        </div>
+        <p class="ds-cap" style="margin-top:22px;">Estados de los botones</p>
+        <div class="btn-matrix" id="btn-matrix">
+          <div class="bm-grid"><div></div><div class="bm-h">Outline<small>.btn-gold</small></div><div class="bm-h">Sólido<small>.btn-gold-solid</small></div><div class="bm-h">Oscuro<small>.btn-dark</small></div><div class="bm-h">WhatsApp<small>.btn-wa</small></div><div class="bm-row">Reposo<small>Estado base</small></div><span class="bm bm-gold ">Ver más</span><span class="bm bm-solid ">Comprar</span><span class="bm bm-dark ">Agregar</span><span class="bm bm-wa ">WhatsApp</span><div class="bm-row">Hover<small>El puntero encima</small></div><span class="bm bm-gold is-hover">Ver más</span><span class="bm bm-solid is-hover">Comprar</span><span class="bm bm-dark is-hover">Agregar</span><span class="bm bm-wa is-hover">WhatsApp</span><div class="bm-row">Presionado<small>Al hacer clic</small></div><span class="bm bm-gold is-press">Ver más</span><span class="bm bm-solid is-press">Comprar</span><span class="bm bm-dark is-press">Agregar</span><span class="bm bm-wa is-press">WhatsApp</span><div class="bm-row">Foco<small>Navegación por teclado</small></div><span class="bm bm-gold is-focus">Ver más</span><span class="bm bm-solid is-focus">Comprar</span><span class="bm bm-dark is-focus">Agregar</span><span class="bm bm-wa is-focus">WhatsApp</span><div class="bm-row">Deshabilitado<small>No disponible</small></div><span class="bm bm-gold is-disabled">Ver más</span><span class="bm bm-solid is-disabled">Comprar</span><span class="bm bm-dark is-disabled">Agregar</span><span class="bm bm-wa is-disabled">WhatsApp</span></div>
+          <p class="bm-note">Reposo y hover son los del sitio; el foco es el contorno dorado del widget de accesibilidad (navegación por teclado). Presionado y deshabilitado se definen aquí para completar el sistema.</p>
+        </div>
+        <p class="ds-cap">Navegación, chips y tarjetas</p>
+        <div class="ds-comps">
+          <div class="ds-comp"><span class="ds-pill">Ver sitio en vivo ↗</span><em>Botón de nav (pill)</em></div>
+          <div class="ds-comp"><div class="ds-badge"><i class="ds-badge-icon"></i><span><b>Pago sin tarjeta</b><small>Efectivo o SINPE móvil</small></span></div><em>Badge de pago</em></div>
+          <div class="ds-comp"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag-chip">Vanilla JS</span><span class="tag-chip">GSAP</span></div><em>Chip de stack</em></div>
+          <div class="ds-comp"><div class="pain" style="width:100%"><h3>Negocio</h3><p>Tarjeta de contenido.</p></div><em>Tarjeta (--chip-bg)</em></div>
+        </div>
+
+        <h3 class="ds-h">Iconografía</h3>
+        <p class="ds-cap">Set real de img/icons/ en fraganciaurbanacr.com</p>
+        <div class="ds-icons">
+          <div class="ds-icon-tile"><div class="ds-icon-chip"><svg viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.3116 20.1211C15.1246 18.7919 18.3326 16.5002 18.3326 11.9167V5.4998C18.3326 5.25667 18.236 5.02351 18.0641 4.8516C17.8923 4.67968 17.6591 4.5831 17.416 4.5831C15.5829 4.5831 13.3006 3.49223 11.6966 2.08969C11.5024 1.92376 11.2554 1.8326 11 1.8326C10.7446 1.8326 10.4976 1.92376 10.3034 2.08969C8.70856 3.48307 6.41712 4.5831 4.58398 4.5831C4.34088 4.5831 4.10775 4.67968 3.93586 4.8516C3.76397 5.02351 3.6674 5.25667 3.6674 5.4998V11.9167C3.6674 16.5002 6.87541 18.7919 10.6975 20.1119C10.8951 20.1855 11.112 20.1888 11.3116 20.1211Z" stroke="var(--navy)" stroke-width="2" stroke-linecap="round"/></svg></div><span>shield</span></div>
+          <div class="ds-icon-tile"><div class="ds-icon-chip"><svg viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.8 3.8h11.4l4.2 5.8L12.5 21.2 2.6 9.6z" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.6 9.6h19.8M9.9 3.8 8.4 9.6l4.1 11.6M15.1 3.8l1.5 5.8-4.1 11.6" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span>diamond</span></div>
+          <div class="ds-icon-tile"><div class="ds-icon-chip"><svg viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12.5 2.6042C12.5 2.6042 5.2083 11.7448 5.2083 16.6667C5.2083 20.5252 8.4685 23.6459 12.5 23.6459C16.5315 23.6459 19.7917 20.5252 19.7917 16.6667C19.7917 11.7448 12.5 2.6042 12.5 2.6042Z" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span>droplet</span></div>
+          <div class="ds-icon-tile"><div class="ds-icon-chip"><svg viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.09105 6.64983C2.43419 7.60497 2.08252 8.73687 2.0825 9.89605C2.0825 12.2919 3.64512 14.0628 5.20774 15.6253L10.9457 21.1795C11.1426 21.3999 11.3842 21.576 11.6544 21.6959C11.9246 21.8158 12.2172 21.8768 12.5128 21.875C12.8084 21.8731 13.1002 21.8083 13.3688 21.685C13.6375 21.5617 13.8768 21.3826 14.0709 21.1597L19.7922 15.6253C21.3548 14.0628 22.9174 12.2815 22.9174 9.89605C22.923 8.73433 22.5745 7.59847 21.9185 6.63966C21.2625 5.68085 20.33 4.94456 19.2451 4.52879C18.1603 4.11302 16.9745 4.03749 15.8457 4.31225C14.7168 4.58701 13.6984 5.19902 12.926 6.06684C12.8715 6.12519 12.8055 6.17171 12.7322 6.20351C12.6589 6.23532 12.5799 6.25173 12.5 6.25173C12.4201 6.25173 12.341 6.23532 12.2677 6.20351C12.1944 6.17171 12.1285 6.12519 12.0739 6.06684C11.2991 5.20463 10.2809 4.59771 9.15389 4.32625C8.02687 4.05479 6.84401 4.13156 5.76154 4.54641C4.67907 4.96127 3.74791 5.6947 3.09105 6.64983Z" stroke="var(--navy)" stroke-width="2" stroke-linecap="round"/></svg></div><span>heart</span></div>
+          <div class="ds-icon-tile"><div class="ds-icon-chip"><svg viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.09105 6.64983C2.43419 7.60497 2.08252 8.73687 2.0825 9.89605C2.0825 12.2919 3.64512 14.0628 5.20774 15.6253L10.9457 21.1795C11.1426 21.3999 11.3842 21.576 11.6544 21.6959C11.9246 21.8158 12.2172 21.8768 12.5128 21.875C12.8084 21.8731 13.1002 21.8083 13.3688 21.685C13.6375 21.5617 13.8768 21.3826 14.0709 21.1597L19.7922 15.6253C21.3548 14.0628 22.9174 12.2815 22.9174 9.89605C22.923 8.73433 22.5745 7.59847 21.9185 6.63966C21.2625 5.68085 20.33 4.94456 19.2451 4.52879C18.1603 4.11302 16.9745 4.03749 15.8457 4.31225C14.7168 4.58701 13.6984 5.19902 12.926 6.06684C12.8715 6.12519 12.8055 6.17171 12.7322 6.20351C12.6589 6.23532 12.5799 6.25173 12.5 6.25173C12.4201 6.25173 12.341 6.23532 12.2677 6.20351C12.1944 6.17171 12.1285 6.12519 12.0739 6.06684C11.2991 5.20463 10.2809 4.59771 9.15389 4.32625C8.02687 4.05479 6.84401 4.13156 5.76154 4.54641C4.67907 4.96127 3.74791 5.6947 3.09105 6.64983Z" fill="#E74C3C" stroke="#E74C3C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span>heart-filled</span></div>
+          <div class="ds-icon-tile"><div class="ds-icon-chip"><svg viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16.6667 10.4165C16.6667 11.5217 16.2277 12.5816 15.4463 13.363C14.6649 14.1445 13.6051 14.5835 12.5 14.5835C11.3949 14.5835 10.3351 14.1445 9.55372 13.363C8.77232 12.5816 8.33333 11.5217 8.33333 10.4165M3.23181 6.28511H21.7672M3.54167 5.69425C3.2712 6.05489 3.125 6.49354 3.125 6.94435V20.834C3.125 21.3866 3.34449 21.9165 3.73519 22.3073C4.12589 22.698 4.6558 22.9175 5.20833 22.9175H19.7917C20.3442 22.9175 20.8741 22.698 21.2648 22.3073C21.6555 21.9165 21.875 21.3866 21.875 20.834V6.94435C21.875 6.49354 21.7288 6.05489 21.4583 5.69425L19.375 2.9159C19.1809 2.65714 18.9293 2.44711 18.64 2.30246C18.3507 2.15781 18.0318 2.0825 17.7083 2.0825H7.29167C6.96824 2.0825 6.64925 2.15781 6.35997 2.30246C6.07069 2.44711 5.81906 2.65714 5.625 2.9159L3.54167 5.69425Z" stroke="var(--navy)" stroke-width="2" stroke-linecap="round"/></svg></div><span>shopping-bag</span></div>
+          <div class="ds-icon-tile"><div class="ds-icon-chip"><svg viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14.0625 8.85417L8.85417 14.0625M21.8752 21.8752L17.396 17.396M19.7917 11.4583C19.7917 16.0607 16.0607 19.7917 11.4583 19.7917C6.85596 19.7917 3.125 16.0607 3.125 11.4583C3.125 6.85596 6.85596 3.125 11.4583 3.125C16.0607 3.125 19.7917 6.85596 19.7917 11.4583Z" stroke="var(--navy)" stroke-width="2" stroke-linecap="round"/></svg></div><span>search</span></div>
+          <div class="ds-icon-tile"><div class="ds-icon-chip"><svg viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M19.7925 21.875V19.7917C19.7925 18.6866 19.3535 17.6268 18.572 16.8454C17.7905 16.064 16.7306 15.625 15.6254 15.625H9.37464C8.26945 15.625 7.20952 16.064 6.42803 16.8454C5.64654 17.6268 5.2075 18.6866 5.2075 19.7917V21.875M16.6671 7.29167C16.6671 9.59285 14.8014 11.4583 12.5 11.4583C10.1986 11.4583 8.33286 9.59285 8.33286 7.29167C8.33286 4.99048 10.1986 3.125 12.5 3.125C14.8014 3.125 16.6671 4.99048 16.6671 7.29167Z" stroke="var(--navy)" stroke-width="2" stroke-linecap="round"/></svg></div><span>user</span></div>
+          <div class="ds-icon-tile"><div class="ds-icon-chip"><svg viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4.1675 5.2075H20.8325M4.1675 12.5H20.8325M4.1675 19.7925H20.8325" stroke="var(--navy)" stroke-width="2" stroke-linecap="round"/></svg></div><span>menu</span></div>
+          <div class="ds-icon-tile"><div class="ds-icon-chip"><svg viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.25 6.25L18.75 18.75M18.75 6.25L6.25 18.75" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span>close</span></div>
+          <div class="ds-icon-tile"><div class="ds-icon-chip"><svg viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5.2075 12.5H19.7925M12.5 19.7925L19.7925 12.5L12.5 5.2075" stroke="var(--navy)" stroke-width="2" stroke-linecap="round"/></svg></div><span>arrow-right</span></div>
+        </div>
+      </section>
+      </div>
+      <div class="slide"><section class="section" id="diseno-grafico">
+        <span class="num">05</span>
+        <h2>Diseño gráfico</h2>
+        <p>Más allá de la interfaz, la marca necesitaba piezas gráficas propias: un logo que funcione en distintos fondos y un set de íconos con identidad para redes. Todo con la misma paleta de negro y oro del sitio.</p>
+
+        <h3 class="ds-h">Logo y variaciones</h3>
+        <div class="dg-logos">
+          <div class="dg-logo"><div class="dg-tile dark"><img src="img/gallery/fu/dg/logo-horizontal.webp" alt="Logo horizontal de Fragancia Urbana sobre fondo negro" loading="lazy"></div><em><b>Principal.</b> Horizontal, sobre negro.</em></div>
+          <div class="dg-logo"><div class="dg-tile black"><img src="img/gallery/fu/dg/logo-vertical.webp" alt="Logo vertical de Fragancia Urbana sobre fondo negro" loading="lazy"></div><em><b>Vertical.</b> Para formatos cuadrados.</em></div>
+          <div class="dg-logo"><div class="dg-tile dark"><img src="img/gallery/fu/dg/favicon.webp" alt="Favicon de Fragancia Urbana: el frasco en dorado" style="height:104px;width:auto;" loading="lazy"></div><em><b>Favicon.</b> El frasco solo, para la pestaña del navegador.</em></div>
+          <div class="dg-logo"><div class="dg-tile dark"><img src="img/gallery/fu/dg/logo-dorado.webp" alt="Logo de Fragancia Urbana en dorado sobre fondo negro" loading="lazy"></div><em><b>Negro y dorado.</b> Una sola tinta dorada.</em></div>
+          <div class="dg-logo"><div class="dg-tile dark"><img class="dg-ink-white" src="img/gallery/fu/dg/logo-horizontal.webp" alt="Logo de Fragancia Urbana en blanco sobre fondo negro" loading="lazy"></div><em><b>Negro y blanco.</b> Una sola tinta blanca.</em></div>
+          <div class="dg-logo"><div class="dg-tile gold"><img class="dg-ink" src="img/gallery/fu/dg/logo-horizontal.webp" alt="Logo de Fragancia Urbana en negro sobre fondo dorado" loading="lazy"></div><em><b>Dorado y negro.</b> Una sola tinta negra.</em></div>
+        </div>
+
+        <h3 class="ds-h">Íconos para historias destacadas</h3>
+        <p class="ds-cap">Cuatro íconos circulares con marco dorado y destellos, para las historias destacadas de Instagram.</p>
+        <div class="dg-hl zoomable">
+          <figure><img src="img/gallery/fu/dg/hl-web.webp" alt="Ícono de historia destacada: sitio web" loading="lazy"><figcaption>Sitio web</figcaption></figure>
+          <figure><img src="img/gallery/fu/dg/hl-facebook.webp" alt="Ícono de historia destacada: Facebook" loading="lazy"><figcaption>Facebook</figcaption></figure>
+          <figure><img src="img/gallery/fu/dg/hl-correo.webp" alt="Ícono de historia destacada: correo" loading="lazy"><figcaption>Correo</figcaption></figure>
+          <figure><img src="img/gallery/fu/dg/hl-ubicacion.webp" alt="Ícono de historia destacada: ubicación" loading="lazy"><figcaption>Ubicación</figcaption></figure>
+        </div>
+
+        <h3 class="ds-h">Piezas para redes</h3>
+        <p class="ds-cap">La misma dirección de marca aplicada a publicaciones: anuncio del sitio nuevo y ficha de producto con precio. Clic para ampliar.</p>
+        <div class="dg-posts zoomable">
+          <figure><img src="img/gallery/fu/dg/post-pagina-nueva.webp" alt="Publicación «Nueva página web disponible» con el sitio mostrado en tablet, celular, laptop y monitor sobre una vista nocturna de la ciudad" loading="lazy"><figcaption><b>Lanzamiento.</b> Anuncio del sitio nuevo.</figcaption></figure>
+          <figure><img src="img/gallery/fu/dg/post-producto.webp" alt="Publicación de producto: Dior Sauvage EDP 100 ml, ₡73.000, con sello de entrega inmediata" loading="lazy"><figcaption><b>Producto.</b> Perfume, precio y sello de entrega inmediata.</figcaption></figure>
+        </div>
+      </section>
+      </div>
+      <div class="slide" style="min-height:0;"><section class="section" id="resultados">
+        <span class="num">06</span>
+        <h2>Resultados</h2>
+        <div class="gauges">
+          <div class="gauge g-ok" style="--s:99">
+            <div class="g-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="g-track" cx="60" cy="60" r="54"/><circle class="g-arc" cx="60" cy="60" r="54" pathLength="100"/></svg><b>99</b></div>
+            <span>Rendimiento en escritorio</span>
+          </div>
+          <div class="gauge g-ok" style="--s:94">
+            <div class="g-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="g-track" cx="60" cy="60" r="54"/><circle class="g-arc" cx="60" cy="60" r="54" pathLength="100"/></svg><b>94</b></div>
+            <span>Rendimiento en móvil (mejor corrida)</span>
+          </div>
+          <div class="gauge g-ok" style="--s:100">
+            <div class="g-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="g-track" cx="60" cy="60" r="54"/><circle class="g-arc" cx="60" cy="60" r="54" pathLength="100"/></svg><b>100</b></div>
+            <span>Accesibilidad</span>
+          </div>
+          <div class="gauge g-ok" style="--s:100">
+            <div class="g-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="g-track" cx="60" cy="60" r="54"/><circle class="g-arc" cx="60" cy="60" r="54" pathLength="100"/></svg><b>100</b></div>
+            <span>Mejores prácticas</span>
+          </div>
+          <div class="gauge g-ok" style="--s:100">
+            <div class="g-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="g-track" cx="60" cy="60" r="54"/><circle class="g-arc" cx="60" cy="60" r="54" pathLength="100"/></svg><b>100</b></div>
+            <span>SEO</span>
+          </div>
+        </div>
+        <div class="stats stats-5" style="margin-top:14px;">
+          <div class="stat"><b>1,8 s</b><span>Elemento principal (LCP), escritorio</span></div>
+          <div class="stat"><b>110 ms</b><span>Bloqueo total (TBT), escritorio</span></div>
+          <div class="stat"><b>0</b><span>Cambios de diseño (CLS)</span></div>
+          <div class="stat"><b>3/3</b><span>Navegación con agentes de IA</span></div>
+          <div class="stat"><b>2.439</b><span>Fichas de producto con datos estructurados</span></div>
+        </div>
+        <p style="font-size:13px;color:var(--gray);margin-top:12px;">Medido con PageSpeed Insights sobre fraganciaurbanacr.com el 5 de noviembre de 2026 (Lighthouse 13; móvil simulado en un Moto G Power con 4G lenta). Son las mejores corridas: el puntaje de rendimiento cambia de una corrida a otra por la variabilidad del propio servidor de medición. Accesibilidad, mejores prácticas, SEO y CLS salieron igual en todas.</p>
+        <p style="font-size:13px;color:var(--gray);margin-top:8px;">Visibilidad en buscadores y asistentes de IA (GEO): archivo llms.txt, robots.txt que permite citar el sitio en respuestas de IA pero no entrenar modelos con el catálogo, sitemap con las 2.439 fichas, datos estructurados Product en cada perfume, FAQPage en la sección de ayuda y LocalBusiness en el inicio.</p>
+      </section>
+      </div>
+
+      <div class="slide"><section class="section" id="rol">
+        <span class="num">07</span>
+        <h2>Mi rol</h2>
+        <p>Diseñé y construí el sitio completo para el cliente: catálogo, carrito, flujo de pedido por WhatsApp/SINPE, animaciones con GSAP y el logo 3D animado en Three.js, modelado por mí en Blender.</p>
+        <p>También ordené sus redes sociales: les di una dirección de marca, hice gráficas y plantillas para publicar de forma consistente, y conecté todo con Meta Pixel, Google Search Console, Google Analytics, Google Merchant Center y Google Business Profile.</p>
+        <p>Dejé documentado el flujo completo del logo 3D (Blender → GLB → Three.js) como skill reutilizable, y esta base (vanilla JS, GSAP, Cloudflare Pages) como punto de partida para un patrón más completo (Cloudflare Workers + Supabase con RLS + panel admin) que estoy aplicando a los próximos marketplaces.</p>
+      </section>
+      </div>
+
+      <div class="slide"><section class="section" id="arquitectura">
+        <span class="num">08</span>
+        <h2>Arquitectura del sitio</h2>
+        <p>Primero, cómo se recorre el sitio —hay varios caminos al catálogo y no hace falta pasar por todos— hasta cerrar un pedido; después, qué hay detrás: no hay framework ni servidor propio, un Worker de Cloudflare sirve el sitio y Supabase guarda los datos.</p>
+        <h3 class="sub-h">Mapa del sitio y flujo de compra</h3>
+        <div style="background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 16px 14px;margin-top:10px;"><svg viewBox="0 0 720 1090" role="img" aria-label="Mapa del sitio de Fragancia Urbana: seis caminos al catálogo, ficha de producto, carrito y pedido" style="width:100%;height:auto;display:block;"><defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b9ad93"/></marker></defs><ellipse cx="360" cy="22" rx="62" ry="16" fill="#0D0B09"/><text x="360" y="26" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11" fill="#fff">Visita</text><path d="M360 38 V56" stroke="#b9ad93" stroke-width="1.4" fill="none"/><path d="M150 56 H590" stroke="#b9ad93" stroke-width="1.4" fill="none"/><path d="M150 56 V76" stroke="#b9ad93" stroke-width="1.4" fill="none" marker-end="url(#fa)"/><path d="M590 56 V76" stroke="#b9ad93" stroke-width="1.4" fill="none" marker-end="url(#fa)"/><rect x="40" y="76" width="220" height="44" rx="8" fill="#fff" stroke="#B8962E" stroke-width="1.3"/><text x="150.0" y="95" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11.5" fill="#0D0B09">Home</text><text x="150.0" y="110" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">hero con logo 3D · más vendidos</text><rect x="480" y="76" width="220" height="44" rx="8" fill="#fff" stroke="#B8962E" stroke-width="1.3"/><text x="590.0" y="95" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11.5" fill="#0D0B09">Buscadores o enlace directo</text><text x="590.0" y="110" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">ficha indexada con sitemap</text><path d="M150 120 V146" stroke="#b9ad93" stroke-width="1.4" fill="none" marker-end="url(#fa)"/><rect x="20" y="146" width="680" height="182" rx="12" fill="#FBF8F1" stroke="#B8962E" stroke-width="1.2" stroke-dasharray="5 4"/><text x="360" y="166" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="10.5" letter-spacing="1" fill="#B8962E">SEIS CAMINOS AL CATÁLOGO · CUALQUIERA SIRVE</text><rect x="40" y="178" width="200" height="56" rx="8" fill="#fff" stroke="#B8962E" stroke-width="1.3"/><text x="140.0" y="197" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11.5" fill="#0D0B09">Buscador del hero</text><text x="140.0" y="212" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">escribe nombre o marca</text><text x="140.0" y="225" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">→ tienda.html?buscar=</text><rect x="260" y="178" width="200" height="56" rx="8" fill="#fff" stroke="#B8962E" stroke-width="1.3"/><text x="360.0" y="197" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11.5" fill="#0D0B09">Ver para él / para ella</text><text x="360.0" y="212" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">botones del hero</text><text x="360.0" y="225" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">→ tienda.html?genero=</text><rect x="480" y="178" width="200" height="56" rx="8" fill="#fff" stroke="#B8962E" stroke-width="1.3"/><text x="580.0" y="197" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11.5" fill="#0D0B09">Colecciones Hombre y Mujer</text><text x="580.0" y="212" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">tarjetas del home</text><text x="580.0" y="225" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">→ tienda.html?genero=</text><rect x="40" y="252" width="200" height="56" rx="8" fill="#fff" stroke="#B8962E" stroke-width="1.3"/><text x="140.0" y="271" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11.5" fill="#0D0B09">Menú o “Ver catálogo completo”</text><text x="140.0" y="286" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">siempre a la vista, en el nav</text><text x="140.0" y="299" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">→ tienda.html</text><rect x="260" y="252" width="200" height="56" rx="8" fill="#fff" stroke="#B8962E" stroke-width="1.3"/><text x="360.0" y="271" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11.5" fill="#0D0B09">Recién llegados y más vendidos</text><text x="360.0" y="286" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">carruseles del home</text><text x="360.0" y="299" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">→ tienda.html?tag=</text><rect x="480" y="252" width="200" height="56" rx="8" fill="#fff" stroke="#B8962E" stroke-width="1.3"/><text x="580.0" y="271" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11.5" fill="#0D0B09">Promociones</text><text x="580.0" y="286" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">combos y códigos</text><text x="580.0" y="299" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">→ enlaza al catálogo</text><path d="M360 328 V352" stroke="#b9ad93" stroke-width="1.4" fill="none" marker-end="url(#fa)"/><rect x="60" y="352" width="600" height="176" rx="12" fill="#fff" stroke="#B8962E" stroke-width="1.6"/><text x="360" y="374" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="12.5" fill="#0D0B09">Catálogo · tienda.html · más de 2.400 productos</text><rect x="78" y="386" width="270" height="56" rx="8" fill="#F5F0E8" stroke="#B8962E" stroke-width="1.3"/><text x="213.0" y="405" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11.5" fill="#0D0B09">Pestañas de categoría</text><text x="213.0" y="420" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">Todos · Nicho · Hombre · Mujer · Minis</text><text x="213.0" y="433" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">Atomizadores · Estuches · Niños · Mascotas</text><rect x="372" y="386" width="270" height="56" rx="8" fill="#F5F0E8" stroke="#B8962E" stroke-width="1.3"/><text x="507.0" y="405" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11.5" fill="#0D0B09">Filtros</text><text x="507.0" y="420" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">género y marca</text><text x="507.0" y="433" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">lista alfabética con “mostrar todas”</text><rect x="78" y="452" width="270" height="56" rx="8" fill="#F5F0E8" stroke="#B8962E" stroke-width="1.3"/><text x="213.0" y="471" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11.5" fill="#0D0B09">Buscador con sugerencias</text><text x="213.0" y="486" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">propone resultados mientras escribe</text><text x="213.0" y="499" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">por nombre o marca</text><rect x="372" y="452" width="270" height="56" rx="8" fill="#F5F0E8" stroke="#B8962E" stroke-width="1.3"/><text x="507.0" y="471" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11.5" fill="#0D0B09">Orden y paginación</text><text x="507.0" y="486" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">relevancia · precio · A–Z</text><text x="507.0" y="499" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">48 productos y “cargar más”</text><text x="360" y="521" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">se combinan entre sí: el cliente afina hasta dar con el perfume</text><path d="M360 528 V552" stroke="#b9ad93" stroke-width="1.4" fill="none" marker-end="url(#fa)"/><rect x="230" y="552" width="260" height="56" rx="8" fill="#fff" stroke="#B8962E" stroke-width="1.3"/><text x="360.0" y="571" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11.5" fill="#0D0B09">Ficha de producto</text><text x="360.0" y="586" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">/perfume/nombre-ID · generada en servidor</text><text x="360.0" y="599" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">también desde las tarjetas del home</text><path d="M700 98 H712 V580 H492" stroke="#b9ad93" stroke-width="1.4" fill="none" marker-end="url(#fa)"/><path d="M360 608 V632" stroke="#b9ad93" stroke-width="1.4" fill="none" marker-end="url(#fa)"/><rect x="250" y="632" width="220" height="44" rx="8" fill="#fff" stroke="#B8962E" stroke-width="1.3"/><text x="360.0" y="651" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11.5" fill="#0D0B09">Carrito</text><text x="360.0" y="666" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">código promo · favoritos</text><path d="M360 676 V692" stroke="#b9ad93" stroke-width="1.4" fill="none" marker-end="url(#fa)"/><path d="M360 692 L434 726 L360 760 L286 726 Z" fill="#F5F0E8" stroke="#B8962E" stroke-width="1.3"/><text x="360" y="730" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11" fill="#0D0B09">¿Cómo lo recibe?</text><path d="M286 726 H220 V786" stroke="#b9ad93" stroke-width="1.4" fill="none" marker-end="url(#fa)"/><path d="M434 726 H500 V786" stroke="#b9ad93" stroke-width="1.4" fill="none" marker-end="url(#fa)"/><rect x="120" y="786" width="200" height="44" rx="8" fill="#fff" stroke="#B8962E" stroke-width="1.3"/><text x="220.0" y="805" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11.5" fill="#0D0B09">Con envío</text><text x="220.0" y="820" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">₡2.000 en GAM · Correos al resto</text><rect x="400" y="786" width="200" height="44" rx="8" fill="#fff" stroke="#B8962E" stroke-width="1.3"/><text x="500.0" y="805" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11.5" fill="#0D0B09">Retiro en sucursal</text><text x="500.0" y="820" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">Guadalupe, San José</text><path d="M220 830 V856 H360" stroke="#b9ad93" stroke-width="1.4" fill="none"/><path d="M500 830 V856 H360" stroke="#b9ad93" stroke-width="1.4" fill="none"/><path d="M360 856 V876" stroke="#b9ad93" stroke-width="1.4" fill="none" marker-end="url(#fa)"/><rect x="250" y="876" width="220" height="44" rx="8" fill="#fff" stroke="#B8962E" stroke-width="1.3"/><text x="360.0" y="895" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11.5" fill="#0D0B09">Enviar solicitud</text><text x="360.0" y="910" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">respuesta por correo o WhatsApp</text><path d="M360 920 V948" stroke="#b9ad93" stroke-width="1.4" fill="none" marker-end="url(#fa)"/><ellipse cx="360" cy="964" rx="62" ry="16" fill="#8a6d1a"/><text x="360" y="968" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11" fill="#fff">Pedido enviado</text><path d="M360 980 V996 H120 V1022" stroke="#b9ad93" stroke-width="1.4" fill="none" marker-end="url(#fa)"/><text x="360" y="1012" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="10.5" letter-spacing="1" fill="#B8962E">DESPUÉS, EN EL NEGOCIO</text><rect x="20" y="1022" width="200" height="52" rx="8" fill="#fff" stroke="#B8962E" stroke-width="1.3"/><text x="120.0" y="1041" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11.5" fill="#0D0B09">Confirma pago y envío</text><text x="120.0" y="1056" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">SINPE Móvil, único método</text><rect x="260" y="1022" width="200" height="52" rx="8" fill="#fff" stroke="#B8962E" stroke-width="1.3"/><text x="360.0" y="1041" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11.5" fill="#0D0B09">Marca pago recibido</text><text x="360.0" y="1056" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">panel admin · pedidos y ventas</text><rect x="500" y="1022" width="200" height="52" rx="8" fill="#fff" stroke="#B8962E" stroke-width="1.3"/><text x="600.0" y="1041" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="11.5" fill="#0D0B09">Link de reseña</text><text x="600.0" y="1056" text-anchor="middle" font-family="Geist,sans-serif" font-size="9.5" fill="#857a68">el cliente deja su opinión</text><path d="M220 1048 H258" stroke="#b9ad93" stroke-width="1.4" fill="none" marker-end="url(#fa)"/><path d="M460 1048 H498" stroke="#b9ad93" stroke-width="1.4" fill="none" marker-end="url(#fa)"/></svg></div>
+        <h3 class="sub-h" style="margin-top:34px;">Arquitectura técnica</h3>
+        <div style="background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 16px 14px;margin-top:10px;"><svg viewBox="0 -40 720 400" role="img" aria-label="Diagrama de arquitectura: el navegador pide al Worker de Cloudflare y a Supabase; el Worker usa Supabase, Resend y Workers AI" style="width:100%;height:auto;display:block;"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9A84C"/></marker></defs><rect x="10" y="20" width="200" height="200" rx="10" fill="#fff" stroke="#0D0B09"/><text x="24" y="42" font-family="Geist,sans-serif" font-weight="700" font-size="12.5" fill="#0D0B09">Navegador</text><text x="24" y="62" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">HTML + CSS + JS vanilla</text><text x="24" y="78" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">GSAP · logo 3D (Three.js)</text><text x="24" y="94" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">Catálogo, carrito, favoritos</text><text x="24" y="110" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">Widget de accesibilidad</text><text x="24" y="126" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">Panel admin (admin.html)</text><rect x="260" y="20" width="200" height="200" rx="10" fill="#fff" stroke="#0D0B09"/><text x="274" y="42" font-family="Geist,sans-serif" font-weight="700" font-size="12.5" fill="#0D0B09">Cloudflare Worker</text><text x="274" y="62" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">_worker.js · corre primero</text><text x="274" y="78" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">Sirve los archivos estáticos</text><text x="274" y="94" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">/perfume/nombre-ID (servidor)</text><text x="274" y="110" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">/sitemap.xml dinámico</text><text x="274" y="126" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">/api/mayoristas-contact</text><text x="274" y="142" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">/api/translate-product</text><text x="274" y="158" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">Headers CSP · HSTS · caché</text><rect x="510" y="20" width="200" height="200" rx="10" fill="#fff" stroke="#0D0B09"/><text x="524" y="42" font-family="Geist,sans-serif" font-weight="700" font-size="12.5" fill="#0D0B09">Supabase</text><text x="524" y="62" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">Postgres con RLS</text><text x="524" y="78" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">Auth (login del admin)</text><text x="524" y="94" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">Storage: fotos-productos</text><text x="524" y="110" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">products · orders · clients</text><text x="524" y="126" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">sales · reviews · hero_slides</text><text x="524" y="142" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">promo_codes · subscribers</text><text x="524" y="158" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">site_settings</text><rect x="260" y="262" width="95" height="70" rx="10" fill="#F5F0E8" stroke="#e7ddc9"/><text x="274" y="284" font-family="Geist,sans-serif" font-weight="700" font-size="12.5" fill="#0D0B09">Resend</text><text x="274" y="304" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">Correos de</text><text x="274" y="320" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">mayoristas</text><rect x="365" y="262" width="125" height="70" rx="10" fill="#F5F0E8" stroke="#e7ddc9"/><text x="379" y="284" font-family="Geist,sans-serif" font-weight="700" font-size="12.5" fill="#0D0B09">Workers AI</text><text x="379" y="304" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">Traducción EN</text><text x="379" y="320" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">de descripciones</text><rect x="10" y="262" width="200" height="70" rx="10" fill="#F5F0E8" stroke="#e7ddc9"/><text x="24" y="284" font-family="Geist,sans-serif" font-weight="700" font-size="12.5" fill="#0D0B09">WhatsApp + SINPE</text><text x="24" y="304" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">Pedido y pago, sin</text><text x="24" y="320" font-family="Geist,sans-serif" font-size="10.5" fill="#6b604f">pasarela de tarjeta</text><path d="M210 90 L258 90" stroke="#C9A84C" stroke-width="1.6" fill="none" marker-end="url(#ah)"/><path d="M460 90 L508 90" stroke="#C9A84C" stroke-width="1.6" fill="none" marker-end="url(#ah)"/><path d="M110 220 C110 240 110 240 110 260" stroke="#C9A84C" stroke-width="1.6" fill="none" marker-end="url(#ah)"/><path d="M110 20 C110 -26 610 -26 610 18" stroke="#C9A84C" stroke-width="1.6" fill="none" stroke-dasharray="4 4" marker-end="url(#ah)"/><text x="360" y="-24" text-anchor="middle" font-family="Geist,sans-serif" font-size="10" fill="#857a68">catálogo y pedidos directo con la clave pública</text><path d="M307 220 L307 260" stroke="#C9A84C" stroke-width="1.6" fill="none" marker-end="url(#ah)"/><path d="M412 220 L412 260" stroke="#C9A84C" stroke-width="1.6" fill="none" marker-end="url(#ah)"/></svg></div>
+        <div class="stack-grid" style="margin-top:14px;">
+          <div><b>Cliente sin framework</b><span>11 páginas HTML (incluidos el panel admin y el 404) con JS vanilla. El catálogo de más de 2.400 productos se pide a Supabase de a 1.000 filas; carrito y favoritos viven en localStorage.</span></div>
+          <div><b>Worker que corre primero</b><span>Con run_worker_first, todo pasa por _worker.js: aplica CSP, HSTS y reglas de caché, renderiza cada /perfume/nombre-ID en el servidor y genera el sitemap al momento.</span></div>
+          <div><b>Supabase con RLS</b><span>Postgres con seguridad por filas, Auth para el administrador y Storage para las fotos. Cualquiera puede leer los productos activos; solo el admin escribe.</span></div>
+          <div><b>Panel de administración</b><span>Login propio con Resumen, Pedidos, Reseñas, Ventas, Estadísticas, Cotizador, Catálogo (carga por Excel), Clientes, Promociones, Portada y Suscritos.</span></div>
+          <div><b>Servicios a medida</b><span>Resend envía los correos de ventas mayoristas y Workers AI traduce al inglés las descripciones. Las claves privadas viven como variables del Worker, no en el navegador.</span></div>
+          <div><b>Pedido y pago</b><span>El cliente arma el carrito, paga por SINPE Móvil y confirma por WhatsApp; el pedido queda registrado y el negocio marca el pago recibido en el panel.</span></div>
+        </div>
+      </section>
+      </div>
+
+      <div class="slide" style="padding-bottom:min(55vh,460px);"><section class="section" id="stack">
+        <span class="num">09</span>
+        <h2>Stack y decisiones técnicas</h2>
+        <div class="stack-grid">
+          <div><b>Vanilla JS</b><span>Sin framework: control total sobre el peso de la página y el tiempo de carga.</span></div>
+          <div><b>GSAP</b><span>Animaciones del hero y transiciones al navegar el catálogo.</span></div>
+          <div><b>Three.js</b><span>Logo 3D animado, modelado en Blender y exportado a GLB.</span></div>
+          <div><b>Cloudflare Pages/Workers</b><span>Hosting y despliegue con wrangler deploy; latencia baja y costo casi nulo desde Costa Rica.</span></div>
+          <div><b>WhatsApp + SINPE</b><span>Pedido y pago sin pasarela: el cliente confirma por WhatsApp, el negocio solo acepta efectivo o SINPE.</span></div>
+        </div>
+      </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== Galería — tapa el case study y después se recorre con scroll horizontal =====
+       Cada ítem ocupa todo el bloque visible. Para poner tu contenido, reemplazá cada
+         <div class="g-item ph" data-ph="..."></div>
+       por
+         <figure class="g-item"><img src="tu-imagen.jpg" alt="descripción"></figure>
+       o
+         <figure class="g-item"><video src="tu-video.mp4" autoplay muted loop playsinline></video></figure>
+       Podés agregar o quitar ítems: el recorrido se recalcula solo. -->
+  <section id="galeria" class="gallery-stage" aria-label="Galería">
+    <div class="g-badge"><span class="num">10</span><h2>Galería</h2></div>
+    <div class="g-viewport">
+      <div class="g-track">
+        <figure class="g-item" data-gidx="3"><img class="g-img" src="img/gallery/fu/slider-tarjeta-fu.webp" alt="Tarjeta de Fragancia Urbana" width="2560" height="1429" loading="lazy"></figure>
+        <figure class="g-item" data-gidx="0"><img class="g-img" src="img/gallery/fu/slider-4dispositivoscuadrados.webp" alt="Fragancia Urbana en pantalla, laptop, tablet y celular" width="2560" height="2174"></figure>
+        <figure class="g-item" data-gidx="2"><img class="g-img" src="img/gallery/fu/slider-bolsa-fu-2.webp" alt="Bolsa de Fragancia Urbana" width="2560" height="1429" loading="lazy"></figure>
+        <figure class="g-item" data-gidx="4"><img class="g-img" src="img/gallery/fu/slider-fotoportada-fb.webp" alt="Portada de Facebook de Fragancia Urbana" width="1640" height="924" loading="lazy"></figure>
+        <figure class="g-item" data-gidx="1"><img class="g-img" src="img/gallery/fu/slider-pareja-botellas-fu.webp" alt="Pareja con perfumes de Fragancia Urbana" width="2560" height="1086" loading="lazy"></figure>
+      </div>
+    </div>
+    <div class="g-end" id="g-end" aria-hidden="true">
+      <button type="button" class="g-close" id="g-close" aria-label="Cerrar galería y volver al contenido del proyecto" title="Cerrar galería" tabindex="-1">↑</button>
+      <button type="button" id="g-top" tabindex="-1">Volver al proyecto</button>
+      <a href="index.html?s=proyectos" tabindex="-1">← Volver al portafolio</a>
+    </div>
+    <div class="g-progress"><i></i></div>
+  </section>
+
+<script>
+// Galería: orden guardado + modo edición (abrir la página con ?editar)
+(function(){
+  var track=document.querySelector('#galeria .g-track'), sec=document.getElementById('galeria');
+  var KEY='fuGalleryOrder_v1';
+  var items=function(){return [].slice.call(track.children);};
+  var ids=function(){return items().map(function(e){return e.dataset.gidx;});};
+  function apply(order){ order.forEach(function(id){ var el=track.querySelector('[data-gidx="'+id+'"]'); if(el) track.appendChild(el); }); }
+  try{ var s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.length===items().length) apply(s); }catch(e){}
+  if(!/[?&]editar\b/.test(location.search)) return;
+  var bar=document.createElement('div'); bar.className='g-bar';
+  bar.innerHTML='<span>Arrastrá las miniaturas</span><button type="button" class="reset">Restablecer</button><button type="button" class="save">Guardar orden</button>';
+  var panel=document.createElement('div'); panel.className='g-order';
+  panel.innerHTML='<p>Orden de la galería</p><div class="g-order-list"></div>';
+  sec.appendChild(bar); sec.appendChild(panel);
+  var list=panel.querySelector('.g-order-list'), original=ids(), drag=null;
+  function render(){
+    list.innerHTML='';
+    items().forEach(function(it,n){
+      var im=it.querySelector('img'), t=document.createElement('div');
+      t.className='g-thumb'; t.draggable=true; t.dataset.id=it.dataset.gidx;
+      t.innerHTML='<img src="'+(im?im.currentSrc||im.src:'')+'" alt=""><b>'+(n+1)+'</b>';
+      t.addEventListener('dragstart',function(e){drag=t;t.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',t.dataset.id);}catch(x){}});
+      t.addEventListener('dragend',function(){t.classList.remove('dragging');drag=null;commit();});
+      t.addEventListener('dragover',function(e){e.preventDefault(); if(!drag||drag===t) return;
+        var r=t.getBoundingClientRect(); list.insertBefore(drag,(e.clientX<r.left+r.width/2)?t:t.nextSibling);});
+      list.appendChild(t);
+    });
+  }
+  function commit(){
+    var order=[].slice.call(list.children).map(function(t){return t.dataset.id;});
+    apply(order); render();
+    if(window.ScrollTrigger) ScrollTrigger.refresh();
+  }
+  bar.querySelector('.save').onclick=function(){
+    var o=ids(); localStorage.setItem(KEY,JSON.stringify(o));
+    var txt='orden: '+o.join(',');
+    try{navigator.clipboard.writeText(txt);}catch(e){}
+    bar.querySelector('span').textContent='Guardado ✓ ('+txt+')';
+  };
+  bar.querySelector('.reset').onclick=function(){ localStorage.removeItem(KEY); apply(original); render(); if(window.ScrollTrigger) ScrollTrigger.refresh(); bar.querySelector('span').textContent='Orden original'; };
+  render();
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.3.26/dist/lenis.min.js"></script>
+<style>
+  /* Lenis: evita que el html/body se comporten raro mientras el scroll es smooth */
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto; }
+  .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+  .lenis.lenis-stopped { overflow: hidden; }
+</style>
+<script>
+  // --- LENIS: smooth scroll experimental (solo en esta copia de prueba) ---
+  // heroSnap se define más abajo (snap hero → video); mientras sea null, scroll normal.
+  let heroSnap = null;
+  const lenis = new Lenis({
+    duration: 1.2,
+    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    // Se consulta en cada gesto de rueda: devolver false = Lenis lo ignora (lo manejamos nosotros).
+    virtualScroll: (e) => (heroSnap ? heroSnap(e.deltaY) : true),
+  });
+  // conecta Lenis con el ticker de GSAP para que ScrollTrigger se actualice
+  // en cada frame del scroll suave (si no haces esto, el pineo de las
+  // secciones de abajo se desincroniza del scroll real)
+  gsap.registerPlugin(ScrollTrigger);
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+  gsap.ticker.lagSmoothing(0);
+  // --- fin Lenis ---
+
+  // Efecto "tapado": el frame de Escritorio se pinea y cubre al frame del logo 3D
+  // al hacer scroll, en vez de simplemente empujarlo hacia arriba.
+  ScrollTrigger.create({
+    trigger: "#frame-logo",
+    start: "top top",
+    pin: true,
+    pinSpacing: false,
+  });
+  const stEscritorio = ScrollTrigger.create({
+    trigger: "#frame-escritorio",
+    start: "top top",
+    pin: true,
+    pinSpacing: false,
+  });
+
+  // Scroll controlado hero ↔ video: un gesto de scroll lleva de un frame al otro,
+  // y el video queda exactamente donde se pinea. Fuera de esa zona, el scroll es el de siempre.
+  (function(){
+    const SNAP_DURATION = 1.1;
+    const SETTLE_MS = 160;
+    const EPS = 2;
+    const ease = (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t));
+    let busy = false;
+    let settleTimer = null;
+
+    // Posición donde el video llena justo el espacio bajo el header (antes de pinearse).
+    const HEADER_H = 68; // mismo valor que usan los frames: calc(100vh - 68px)
+    const videoY = () => Math.max(0, stEscritorio.start - HEADER_H);
+
+    const goTo = (y) => {
+      busy = true;
+      lenis.scrollTo(y, {
+        duration: SNAP_DURATION,
+        easing: ease,
+        lock: true,
+        force: true,
+        onComplete: () => { busy = false; },
+      });
+    };
+
+    // dir > 0: hacia abajo, dir < 0: hacia arriba. Devuelve true si el gesto fue absorbido.
+    const attempt = (dir) => {
+      if (busy) return true;
+      const y = lenis.scroll;
+      const target = videoY();
+      if (dir > 0 && y < target - EPS) { goTo(target); return true; }
+      if (dir < 0 && y > EPS && y <= stEscritorio.start + EPS) { goTo(0); return true; }
+      return false;
+    };
+
+    heroSnap = (deltaY) => !attempt(Math.sign(deltaY));
+
+    // Teclado: flechas, PageUp/PageDown y espacio hacen el mismo salto.
+    window.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|VIDEO)$/.test(t.tagName))) return;
+      let dir = 0;
+      if (e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) dir = 1;
+      else if (e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) dir = -1;
+      if (dir && attempt(dir)) e.preventDefault();
+    });
+
+    // Táctil / barra de scroll: si el scroll se detiene a medio camino, termina en el más cercano.
+    lenis.on('scroll', () => {
+      clearTimeout(settleTimer);
+      if (busy) return;
+      settleTimer = setTimeout(() => {
+        if (busy) return;
+        const y = lenis.scroll;
+        const target = videoY();
+        if (y > EPS && y < target - EPS) goTo(y > target / 2 ? target : 0);
+      }, SETTLE_MS);
+    });
+  })();
+
+
+  // Galería: sube y tapa el case study (el case study queda pineado al final).
+  const galleryEl = document.getElementById("galeria");
+  ScrollTrigger.create({
+    trigger: ".case-study",
+    start: "bottom bottom",
+    end: () => "+=" + galleryEl.offsetHeight,
+    pin: true,
+    pinSpacing: false,
+    invalidateOnRefresh: true,
+  });
+
+  // Scroll horizontal: con la galería ya encima, se fija y el scroll vertical
+  // desplaza la cinta de imágenes hacia el lado. Al terminar, la página continúa.
+  (function(){
+    const track = galleryEl.querySelector(".g-track");
+    const bar = galleryEl.querySelector(".g-progress i");
+    const endBox = document.getElementById("g-end");
+    const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
+    const hTween = gsap.to(track, {
+      x: () => -dist(),
+      ease: "none",
+      scrollTrigger: {
+        trigger: galleryEl,
+        start: "top 68px",
+        end: () => "+=" + dist(),
+        pin: true,
+        scrub: 0.6,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          bar.style.width = (self.progress * 100) + "%";
+          const on = self.progress > 0.97;
+          if (endBox.classList.contains("show") !== on) {
+            endBox.classList.toggle("show", on);
+            endBox.setAttribute("aria-hidden", on ? "false" : "true");
+            endBox.querySelectorAll("button,a").forEach(el => el.tabIndex = on ? 0 : -1);
+          }
+        }
+      }
+    });
+    const goTo = (y) => {
+      if (typeof lenis !== "undefined" && lenis && lenis.scrollTo) lenis.scrollTo(y, { duration: 1.6 });
+      else window.scrollTo({ top: y, behavior: "smooth" });
+    };
+    // Flecha: cierra la galería y vuelve al contenido justo antes de ella.
+    document.getElementById("g-close").addEventListener("click", () => goTo(Math.max(0, hTween.scrollTrigger.start - 2)));
+    // Volver al proyecto: arriba de todo.
+    document.getElementById("g-top").addEventListener("click", () => goTo(0));
+  })();
+
+  // Paneles: cada .slide se pega cuando termina de mostrarse y el siguiente lo tapa.
+  // Si un panel es más alto que la pantalla, se pega por su borde inferior.
+  (function(){
+    const slides = [...document.querySelectorAll(".slide:not(.intro)")];
+    const setTops = () => {
+      slides.forEach(sl => { sl.style.top = Math.min(68, window.innerHeight - sl.offsetHeight) + "px"; });
+    };
+    setTops();
+    window.addEventListener("resize", () => { setTops(); ScrollTrigger.refresh(); });
+    if (window.ResizeObserver) { const ro = new ResizeObserver(setTops); slides.forEach(sl => ro.observe(sl)); }
+    window.addEventListener("load", setTops);
+
+    // Los anclas (#problema, #solucion…) van a la posición natural del panel.
+    const main = document.querySelector(".main");
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      const id = a.getAttribute("href").slice(1);
+      const target = id && document.getElementById(id);
+      const slide = target && target.closest(".slide");
+      if (!slide) return;
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        const all = [...main.children].filter(el => el.classList.contains("slide"));
+        let y = main.getBoundingClientRect().top + window.scrollY;
+        for (const el of all) { if (el === slide) break; y += el.offsetHeight; }
+        window.scrollTo({ top: Math.max(0, y - 68), behavior: "smooth" });
+      });
+    });
+  })();
+</script>
+
+<script src="img/gallery/fu/modelos-fu.js" defer></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const stage = document.getElementById('stage');
+const loadingEl = document.getElementById('loading');
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1440/1024, 0.01, 100);
+const camDir = new THREE.Vector3(0, 0, 1); // vista totalmente frontal al abrir
+camera.position.copy(camDir);
+camera.lookAt(0, 0, 0);
+let modelRadius = 0;
+function frameModel(){
+  if (!modelRadius) return;
+  const vFov = camera.fov * Math.PI / 180;
+  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
+  const distV = modelRadius / Math.sin(vFov / 2);
+  const distH = modelRadius / Math.sin(hFov / 2);
+  const dist = Math.max(distV, distH) * 1.35;
+  camera.position.copy(camDir).multiplyScalar(dist);
+  camera.lookAt(0, 0, 0);
+  if (typeof controls !== 'undefined') controls.update();
+}
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 3.0;
+stage.appendChild(renderer.domElement);
+
+// Ambiente tipo "World" de Blender: una sala procedural envolvente que da
+// reflejos e iluminación realista al material, sin que se vea ningún objeto.
+const pmremGenerator = new THREE.PMREMGenerator(renderer);
+pmremGenerator.compileEquirectangularShader();
+
+// Genera un environment map equirectangular procedural (gradiente vertical),
+// igual de válido que un HDRI para iluminar y dar reflejos al material.
+function makeEquirectGradient(colorTop, colorMid, colorBottom){
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 256;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, colorTop);
+  g.addColorStop(0.55, colorMid);
+  g.addColorStop(1, colorBottom);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 512, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+let currentEnvRT = null;
+function setEnvironment(envDef){
+  const rawTex = envDef.type === 'room'
+    ? new RoomEnvironment()
+    : makeEquirectGradient(envDef.top, envDef.mid, envDef.bottom);
+
+  const rt = envDef.type === 'room'
+    ? pmremGenerator.fromScene(rawTex, 0.04)
+    : pmremGenerator.fromEquirectangular(rawTex);
+
+  scene.environment = rt.texture;
+  scene.background = null; // mantener el canvas transparente para que se vea el shader del fondo
+
+  if (currentEnvRT) currentEnvRT.dispose();
+  currentEnvRT = rt;
+  if (envDef.type !== 'room') rawTex.dispose();
+}
+
+const ENV_PRESETS = {
+  estudio:  { type: 'room' },
+  azul:     { type: 'gradient', top: '#284a8f', mid: '#3960a9', bottom: '#0f2d6b' },
+  claro:    { type: 'gradient', top: '#ffffff', mid: '#dbe4f2', bottom: '#aebedb' },
+  oscuro:   { type: 'gradient', top: '#1a2333', mid: '#0d1420', bottom: '#000000' },
+  atardecer:{ type: 'gradient', top: '#ffb199', mid: '#ff6a88', bottom: '#4a3b8f' },
+};
+
+const SAVE_KEY = 'fu-case-study-logo-3d-prefs';
+function loadSavedPrefs(){
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+const savedPrefs = null; // versión final: sin preferencias guardadas en el navegador
+if (savedPrefs && savedPrefs.env) {
+  if (savedPrefs.env === 'personalizado') {
+    setEnvironment({ type: 'gradient', top: shadeHex(savedPrefs.color, 60), mid: savedPrefs.color, bottom: shadeHex(savedPrefs.color, -80) });
+  } else if (ENV_PRESETS[savedPrefs.env]) {
+    setEnvironment(ENV_PRESETS[savedPrefs.env]);
+  } else {
+    setEnvironment(ENV_PRESETS.estudio);
+  }
+} else {
+  setEnvironment(ENV_PRESETS.estudio);
+}
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.enablePan = false;
+controls.enableZoom = false; // evita que la rueda del mouse quede atrapada por el canvas y bloquee el scroll de la página
+controls.minDistance = 0.15;
+controls.maxDistance = 3;
+controls.update();
+
+function resize(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  frameModel();
+}
+new ResizeObserver(resize).observe(stage);
+
+// Lights — identico al logo del nav (mismo objeto, mismo material, misma luz)
+const ambient = new THREE.AmbientLight(0xFFD700, 4);
+scene.add(ambient);
+
+const key = new THREE.DirectionalLight(0xFFCC44, 10);
+key.position.set(1, 2, 3);
+scene.add(key);
+
+const fill = new THREE.DirectionalLight(0xffaa30, 4);
+fill.position.set(-2, 1, 2);
+scene.add(fill);
+
+const rim = new THREE.DirectionalLight(0xffffff, 2);
+rim.position.set(0, -1, -2);
+scene.add(rim);
+
+const frontPoint = new THREE.PointLight(0xFFD700, 15, 0);
+frontPoint.position.set(0, 0, 0.5);
+scene.add(frontPoint);
+
+// Background: brand blue gradient, baked
+function makeGradientTexture(colorTop, colorBottom){
+  const c = document.createElement('canvas');
+  c.width = 8; c.height = 256;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0,0,0,256);
+  g.addColorStop(0, colorTop);
+  g.addColorStop(1, colorBottom);
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,8,256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+function shade(hex, amt){
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) + amt, g = ((n >> 8) & 0xff) + amt, b = (n & 0xff) + amt;
+  r = Math.max(0, Math.min(255, r));
+  g = Math.max(0, Math.min(255, g));
+  b = Math.max(0, Math.min(255, b));
+  return '#' + (0x1000000 + r*0x10000 + g*0x100 + b).toString(16).slice(1);
+}
+
+// Materials placeholders (assigned once model loads, matched by Blender export names)
+const BODY_COLOR = '#FFB300';
+const LETTER_COLOR = '#FFD966';
+const ACCENT_COLOR = '#FFB300';
+const METAL = 1.0;
+const ROUGH = 0.03;
+
+const loader = new GLTFLoader();
+let modelRoot = null;
+let baseScale = 1;
+
+// Tamaño del ícono "SD" por separado de la tipografía (no toca posición ni material,
+// solo escala las 3 mallas del ícono alrededor de su propio origen).
+const ICON_MESH_NAMES = new Set(['Curve', 'Curve.001', 'Curve.002']);
+const iconMeshes = [];
+let iconScale = 1;
+function applyIconScale(){
+  iconMeshes.forEach((m) => m.scale.setScalar(iconScale));
+}
+const modelPivot = new THREE.Group();
+scene.add(modelPivot);
+
+let currentScale = (savedPrefs && savedPrefs.scale) ? parseFloat(savedPrefs.scale) : 1;
+function applyScale(){
+  if (!modelRoot) return;
+  // Escalar el pivot (no modelRoot) para que el recentrado se escale junto con el
+  // modelo y el centro visual no se desplace al cambiar el tamaño.
+  modelPivot.scale.set(currentScale, currentScale, currentScale);
+}
+
+
+function shadeHex(hex, amt){
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) + amt, g = ((n >> 8) & 0xff) + amt, b = (n & 0xff) + amt;
+  r = Math.max(0, Math.min(255, r));
+  g = Math.max(0, Math.min(255, g));
+  b = Math.max(0, Math.min(255, b));
+  return '#' + (0x1000000 + r * 0x10000 + g * 0x100 + b).toString(16).slice(1);
+}
+
+// Entorno ya definido arriba vía savedPrefs; sin panel visible de ajuste.
+
+const MODEL_B64 = window.FU_MODEL_B64;
+const NAV_MODEL_B64 = window.FU_NAV_MODEL_B64;
+function b64ToArrayBuffer(b64){
+  const binStr = atob(b64);
+  const len = binStr.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) bytes[i] = binStr.charCodeAt(i);
+  return bytes.buffer;
+}
+loader.parse(b64ToArrayBuffer(MODEL_B64), '', (gltf) => {
+  modelRoot = gltf.scene;
+
+  const box = new THREE.Box3().setFromObject(modelRoot);
+  const center = new THREE.Vector3();
+  box.getCenter(center);
+  modelRoot.position.x -= center.x;
+  modelRoot.position.y -= center.y;
+  modelRoot.position.z -= center.z;
+
+  modelRoot.traverse((child) => {
+    if (child.isMesh) {
+      child.castShadow = false;
+      child.receiveShadow = false;
+      if (ICON_MESH_NAMES.has(child.name)) {
+        iconMeshes.push(child);
+      }
+      const mats = Array.isArray(child.material) ? child.material : [child.material];
+      mats.forEach((m) => {
+        if (!m) return;
+        m.envMapIntensity = 3.0;
+        const name = (m.name || '').toLowerCase();
+        const childName = (child.name || '').toLowerCase();
+        if (name.includes('sd_white') || name.includes('white') || name.includes('texto') || childName.includes('texto')) {
+          m.color.set('#FFFFFF');
+          m.metalness = 0.0;
+          m.roughness = 0.4;
+        } else if (name.includes('sd_accentblue')) {
+          m.color.set(ACCENT_COLOR);
+          m.metalness = METAL;
+          m.roughness = ROUGH;
+        } else {
+          m.color.set(BODY_COLOR);
+          m.metalness = METAL;
+          m.roughness = ROUGH;
+        }
+      });
+    }
+  });
+
+  modelPivot.add(modelRoot);
+  baseScale = modelRoot.scale.x;
+  const sphere = new THREE.Sphere();
+  box.getBoundingSphere(sphere);
+  modelRadius = sphere.radius;
+  frontPoint.position.set(0, 0, modelRadius * 2.4);
+  frontPoint.distance = modelRadius * 10;
+  applyScale();
+  applyIconScale();
+  loadingEl.style.opacity = '0';
+  setTimeout(() => loadingEl.style.display = 'none', 300);
+  resize();
+}, undefined, (err) => {
+  loadingEl.textContent = 'No se pudo cargar el modelo.';
+  console.error(err);
+});
+
+/* ---- Efecto "3D transform on pointer move" (GSAP quickTo) ----
+   Adaptado de https://codepen.io/GreenSock/pen/qBzaNQy
+   El cursor inclina el logo (±15°) y lo desplaza levemente (parallax).
+   Se suma a la flotación idle de animate(). */
+const follow = { rx: 0, ry: 0, x: 0, y: 0 };
+const TILT = 15 * Math.PI / 180;
+const opts = { duration: 0.6, ease: 'power3' };
+const qRX = gsap.quickTo(follow, 'rx', opts);
+const qRY = gsap.quickTo(follow, 'ry', opts);
+const qX  = gsap.quickTo(follow, 'x', opts);
+const qY  = gsap.quickTo(follow, 'y', opts);
+
+const frameLogoEl = document.getElementById('frame-logo');
+frameLogoEl.addEventListener('pointermove', (e) => {
+  const r = frameLogoEl.getBoundingClientRect();
+  const nx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+  const ny = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+  const shift = (modelRadius || 1) * 0.08;
+  qRX(gsap.utils.interpolate(-TILT, TILT, ny));
+  qRY(gsap.utils.interpolate(-TILT, TILT, nx));
+  qX(gsap.utils.interpolate(-shift, shift, nx));
+  qY(gsap.utils.interpolate(shift, -shift, ny));
+});
+frameLogoEl.addEventListener('pointerleave', () => { qRX(0); qRY(0); qX(0); qY(0); });
+
+const clock = new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  if (modelRoot) {
+    modelPivot.position.x = follow.x;
+    modelPivot.position.y = Math.sin(t * 1.1) * 0.006 + follow.y;
+    modelPivot.rotation.x = follow.rx;
+    const idle = Math.min(1, t / 3); // el balanceo entra suave: arranca frontal
+    modelPivot.rotation.y = Math.sin(t * 0.4) * 0.25 * idle + follow.ry;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+resize();
+
+/* ---- Logo 3D del nav — gira con el scroll, igual que en fraganciaurbanacr.com ---- */
+(function initNavLogo(){
+  const canvas = document.getElementById('logo-3d-canvas');
+  if (!canvas) return;
+
+  const navScene = new THREE.Scene();
+  const navCamera = new THREE.PerspectiveCamera(38, 1, 0.01, 100);
+  navCamera.position.set(0, 0, 0.155);
+  navCamera.lookAt(0, 0, 0);
+
+  const navRenderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  navRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  navRenderer.outputColorSpace = THREE.SRGBColorSpace;
+  navRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+  navRenderer.toneMappingExposure = 3.0;
+  navRenderer.setSize(104, 104, false);
+
+  // Environment map procedural (igual que el stage grande) para que el dorado
+  // metálico tenga reflejos reales en vez de verse plano.
+  const navPmrem = new THREE.PMREMGenerator(navRenderer);
+  navPmrem.compileEquirectangularShader();
+  navScene.environment = navPmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  navPmrem.dispose();
+
+  navScene.add(new THREE.AmbientLight(0xFFD700, 4));
+  const navKey = new THREE.DirectionalLight(0xFFCC44, 10);
+  navKey.position.set(1, 2, 3);
+  navScene.add(navKey);
+  const navFill = new THREE.DirectionalLight(0xffaa30, 4);
+  navFill.position.set(-2, 1, 2);
+  navScene.add(navFill);
+  const navBack = new THREE.DirectionalLight(0xffffff, 2);
+  navBack.position.set(0, -1, -2);
+  navScene.add(navBack);
+  const navPoint = new THREE.PointLight(0xFFD700, 15, 2);
+  navPoint.position.set(0, 0, 0.3);
+  navScene.add(navPoint);
+
+  const navPivot = new THREE.Group();
+  navScene.add(navPivot);
+  let navModel = null;
+
+  const navLoader = new GLTFLoader();
+  navLoader.parse(b64ToArrayBuffer(NAV_MODEL_B64), '', (gltf) => {
+    navModel = gltf.scene;
+    const box = new THREE.Box3().setFromObject(navModel);
+    const center = new THREE.Vector3();
+    box.getCenter(center);
+    navModel.position.sub(center);
+
+    navModel.traverse((child) => {
+      if (child.isMesh) {
+        const mats = Array.isArray(child.material) ? child.material : [child.material];
+        mats.forEach((m) => {
+          if (!m) return;
+          m.envMapIntensity = 3.0;
+          const name = (m.name || '').toLowerCase();
+          if (name.includes('svgmat.001') || name.includes('svgmat.002')) {
+            m.color.set(LETTER_COLOR);
+            m.metalness = Math.max(0, METAL - 0.15);
+            m.roughness = ROUGH;
+          } else {
+            m.color.set(BODY_COLOR);
+            m.metalness = METAL;
+            m.roughness = ROUGH;
+          }
+        });
+      }
+    });
+
+    navModel.scale.setScalar(1.7);
+    const navBox = new THREE.Box3().setFromObject(navModel);
+    const navSphere = new THREE.Sphere();
+    navBox.getBoundingSphere(navSphere);
+    navPoint.position.set(0, 0, navSphere.radius * 2.4);
+    navPoint.distance = navSphere.radius * 10;
+    navPivot.add(navModel);
+  });
+
+  // Mismo mecanismo que script.js del sitio real: la rotación acumula con el delta de scroll
+  let targetY = 0, currY = 0;
+  let lastScrollY = window.scrollY;
+  window.addEventListener('scroll', () => {
+    const delta = window.scrollY - lastScrollY;
+    lastScrollY = window.scrollY;
+    targetY += delta * 0.006;
+  }, { passive: true });
+
+  (function navAnimate(){
+    requestAnimationFrame(navAnimate);
+    currY += (targetY - currY) * 0.08;
+    navPivot.rotation.y = currY;
+    navRenderer.render(navScene, navCamera);
+  })();
+})();
+</script>
+<script>
+(function(){
+  var lb=document.createElement('div');lb.className='lb';lb.setAttribute('data-lenis-prevent','');lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label','Imagen ampliada');
+  lb.innerHTML='<button class="lb-x" type="button" aria-label="Cerrar">×</button><button class="lb-nav lb-prev" type="button" aria-label="Imagen anterior">‹</button><button class="lb-nav lb-next" type="button" aria-label="Imagen siguiente">›</button><img alt=""><div class="lb-cap"></div>';
+  document.body.appendChild(lb);
+  var im=lb.querySelector('img'),cap=lb.querySelector('.lb-cap');
+  var group=[],idx=0;
+  function show(){
+    var t=group[idx];
+    im.src=t.currentSrc||t.src;im.alt=t.alt;
+    cap.textContent=(group.length>1?(idx+1)+' / '+group.length+' · ':'')+t.alt;
+  }
+  function open(t){
+    var box=t.closest('.zoomable');
+    group=[].slice.call(box.querySelectorAll('img'));
+    idx=Math.max(0,group.indexOf(t));
+    lb.classList.toggle('single',group.length<2);
+    show();lb.classList.add('open');document.documentElement.style.overflow='hidden';
+  }
+  function step(d){if(group.length<2)return;idx=(idx+d+group.length)%group.length;show();}
+  function close(){lb.classList.remove('open');document.documentElement.style.overflow='';}
+  document.addEventListener('click',function(e){var t=e.target.closest('.zoomable img');if(t){e.preventDefault();open(t);}});
+  lb.addEventListener('click',function(e){
+    if(e.target.closest('.lb-prev')){e.stopPropagation();step(-1);return;}
+    if(e.target.closest('.lb-next')){e.stopPropagation();step(1);return;}
+    close();
+  });
+  lb.addEventListener('wheel',function(e){e.preventDefault();},{passive:false});
+  var sx=null;
+  lb.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;},{passive:true});
+  lb.addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50){step(dx<0?1:-1);}},{passive:true});
+  document.addEventListener('keydown',function(e){
+    if(!lb.classList.contains('open'))return;
+    if(e.key==='Escape')close();
+    else if(e.key==='ArrowLeft')step(-1);
+    else if(e.key==='ArrowRight')step(1);
+  });
+})();
+</script>
+</body>
+</html>

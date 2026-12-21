@@ -1,0 +1,1806 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light">
+<style>html.i18n-pending body{visibility:hidden} .nav-links a.nav-lang{min-width:44px;text-align:center;font-weight:600;letter-spacing:.04em}</style>
+<script src="i18n/sikua-en.js"></script>
+<script src="case-i18n.js"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sikua Tours — Case Study</title>
+<link rel="icon" type="image/png" href="img/gallery/sk/favicon-sikua.png">
+<link rel="apple-touch-icon" href="img/gallery/sk/favicon-sikua.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Questrial&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1c2410;
+    --blue:#799a42;
+    --blue-oscuro:#5d7632;   /* el verde de marca da 3,22:1: esta version lleva el texto */
+    --gray:#6b7260;
+    --ink:#22281a;
+    --line:#e3e6cf;
+    --chip-bg:#f4f5e6;
+    --img-bg:#eef0dc;
+    --radius-sm:10px;
+    --radius-md:12px;
+    --radius-lg:22px;
+    --radius-pill:999px;
+    --shadow-panel:0 -16px 36px rgba(15,23,42,.09);
+    --navy-hover:#33401c;
+    --white:#fff;
+    --space-xs:4px; --space-sm:8px; --space-md:12px; --space-lg:16px;
+    --space-xl:24px; --space-2xl:36px; --space-3xl:56px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:#fff;font-family:'Questrial',sans-serif;color:var(--ink);padding-top:68px;}
+
+  /* ---------- Nav (basado en el sitio de Sikua Tours) ---------- */
+  .site-header{
+    background:#1c2410;
+    border-bottom:1px solid #33401c;
+    position:fixed; top:0; left:0; right:0; z-index:1000;
+    box-shadow:0 1px 2px rgba(0,0,0,0.3);
+  }
+  .nav-inner{
+    width:100%;
+    padding:0 clamp(16px,4vw,64px);
+    height:68px;
+    display:flex; align-items:center; justify-content:space-between; gap:24px;
+  }
+  .nav-logo{ display:flex; align-items:center; gap:10px; text-decoration:none; }
+  .nav-logo canvas{ display:block; width:52px; height:52px; flex-shrink:0; }
+  .nav-wordmark-img{ height:34px; width:auto; display:block; }
+  .nav-links{ display:flex; align-items:center; gap:4px; list-style:none; margin:0; padding:0; }
+  .nav-links a{
+    padding:8px 14px; border-radius:50px; font-size:13.5px; font-weight:500;
+    color:#fbfae3; text-decoration:none; white-space:nowrap; transition:background .15s,color .15s;
+  }
+  .nav-links a:hover{ background:var(--chip-bg); color:var(--blue-oscuro); }
+  .nav-links a.btn-nav{ background:var(--blue); color:#fff !important; font-weight:600; }
+  .nav-links a.btn-nav:hover{ opacity:.92; background:var(--blue); }
+
+  /* ---------- Frame 1: logo 3D (1440x1024) ---------- */
+  #frame-logo{
+    position:relative;
+    width:100%; height:calc(100vh - 68px); min-height:640px;
+    overflow:hidden;
+    background:#1c2410;
+    z-index:1;
+  }
+  .hero-shader-bg{ position:absolute; inset:0; z-index:1; overflow:hidden; pointer-events:none; opacity:var(--shader-opacity, 0.55); }
+  #shader-bar{
+    position:absolute; left:16px; bottom:16px; z-index:5;
+    display:flex; align-items:center; gap:10px;
+    background:rgba(17,24,39,.78); backdrop-filter:blur(6px);
+    border:1px solid rgba(255,255,255,.12); border-radius:12px;
+    padding:8px 12px; font-family:'Questrial',sans-serif; font-size:12px; color:#fff;
+  }
+  #shader-bar label{ display:flex; align-items:center; gap:6px; white-space:nowrap; }
+  #shader-bar input[type=color]{ width:28px; height:28px; border:none; border-radius:6px; background:none; padding:0; cursor:pointer; }
+  #shader-bar input[type=range]{ width:80px; }
+  #shader-bar button{
+    background:#799a42; color:#1c2410; border:none; border-radius:8px;
+    padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit;
+  }
+  #shader-bar button:hover{ opacity:.9; }
+  .hero-shader-bg canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+  #stage{ position:absolute; inset:0; z-index:2; }
+  #stage canvas{ display:block; width:100%; height:100%; }
+  #loading{
+    position:absolute; inset:0; z-index:3; display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:14px; font-family:'Questrial',sans-serif; opacity:0.85; transition:opacity .3s;
+    pointer-events:none;
+  }
+  #frame-logo-tagline{
+    position:absolute; left:50%; bottom:14%; transform:translateX(-50%);
+    z-index:4; pointer-events:none;
+    font-family:'Questrial',sans-serif; font-size:12px; font-weight:600;
+    letter-spacing:0.12em; text-transform:uppercase; color:var(--gray);
+    white-space:nowrap;
+  }
+
+  /* ---------- Frame 3: Dispositivos — render 3D del sitio en 4 pantallas ---------- */
+  #frame-dispositivos{
+    position:relative; z-index:3; width:100%; height:calc(100vh - 68px); min-height:640px;
+    background:#1c2410; display:flex; align-items:center; justify-content:center; overflow:hidden;
+  }
+  #frame-dispositivos video{ width:100%; height:100%; object-fit:contain; display:block; background:#1c2410; pointer-events:none; }
+
+  /* ---------- Case study content (from Figma) ---------- */
+  .case-study{
+    position:relative;
+    z-index:3;
+    background:#fff;
+    max-width:1290px;
+    margin:0 auto;
+    padding:64px 24px 120px;
+    display:flex;
+    gap:56px;
+    align-items:flex-start;
+  }
+  .sidebar{
+    width:267px;
+    flex-shrink:0;
+    position:sticky;
+    top:92px; /* queda debajo del header fijo */
+    display:flex;
+    flex-direction:column;
+    gap:22px;
+  }
+  .back-link{ font-size:12.5px; font-weight:500; color:var(--gray); text-decoration:none; }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand svg{ width:34px; height:20.8px; }
+  .brand .wordmark{ font-family:'Questrial',sans-serif; font-weight:700; font-size:18px; color:var(--navy); }
+  .role-eyebrow{ font-size:12px; font-weight:500; color:var(--blue-oscuro); letter-spacing:0.06em; margin-top:-14px; }
+  .nav{ display:flex; flex-direction:column; gap:4px; padding-top:18px; font-size:13.5px; font-weight:500; color:var(--gray); }
+  .nav a{ color:inherit; text-decoration:none; }
+  .nav a:hover{ color:var(--navy); }
+  .tags{ display:flex; flex-wrap:wrap; gap:6px; padding-top:18px; }
+  .tag-chip{ background:var(--chip-bg); color:var(--navy); font-size:11.5px; font-weight:500; padding:var(--space-xs) var(--space-md); border-radius:var(--radius-pill); }
+  .actions{ display:flex; flex-direction:column; gap:10px; padding-top:18px; }
+  .btn{ font-family:'Questrial',sans-serif; font-size:13px; font-weight:500; padding:var(--space-md) var(--space-lg); border-radius:var(--radius-sm); text-align:center; text-decoration:none; display:block; }
+  .btn-outline{ border:1px solid var(--line); color:var(--navy); background:#fff; }
+  .btn-solid{ background:var(--navy); color:#fff; }
+
+  .main{ flex:1 1 0; min-width:0; max-width:752px; }
+  .hero-image{ background:var(--img-bg); height:380px; border-radius:12px; }
+  .head{ padding-top:28px; display:flex; flex-direction:column; gap:10px; }
+  .eyebrow{ color:var(--blue-oscuro); font-size:12.5px; font-weight:500; }
+  .title{ font-family:'Questrial',sans-serif; font-weight:800; font-size:40px; color:var(--navy); margin:0; }
+  .meta{ display:flex; gap:16px; flex-wrap:wrap; color:var(--gray); font-size:12.5px; padding-top:6px; }
+  .lead{ font-size:15.5px; line-height:1.55; color:var(--ink); padding-top:2px; }
+
+  .section{ padding-top:36px; display:flex; flex-direction:column; gap:8px; }
+  .section .num{ font-family:'Questrial',sans-serif; font-weight:700; font-size:12px; color:var(--line); }
+  .section h2{ font-family:'Questrial',sans-serif; font-weight:700; font-size:23px; color:var(--navy); margin:0; }
+  .section p{ font-size:15px; line-height:1.55; color:var(--ink); margin:0; }
+
+  .image-row{ display:flex; gap:16px; padding-top:24px; }
+  .image-row .img{ flex:1 1 0; height:220px; background:var(--img-bg); border-radius:12px; }
+
+
+  /* Imágenes ampliables */
+  .zoomable img{ cursor:zoom-in; }
+  .shot{ margin:0; flex:1 1 0; min-width:0; }
+  .shot{ flex-grow:1.6; }
+  .shot .frame{ border-radius:12px; overflow:hidden; border:1px solid var(--line); background:var(--img-bg); aspect-ratio:1440/900; }
+  .shot img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .shot figcaption{ font-size:12.5px; color:var(--gray); margin-top:8px; line-height:1.4; }
+  .shot figcaption b{ color:var(--navy); font-weight:700; }
+  .panel-scroll-item.shot-item{ width:min(86vw,600px); height:auto; aspect-ratio:1440/900; }
+  .panel-scroll-item.shot-item img{ object-fit:cover; object-position:top; }
+  .lb{ position:fixed; inset:0; z-index:99999; background:rgba(16,22,9,.94); display:none; flex-direction:column; align-items:center; justify-content:center; padding:24px; cursor:zoom-out; }
+  .lb.open{ display:flex; }
+  .lb img{ max-width:96vw; max-height:84vh; width:auto; height:auto; border-radius:10px; box-shadow:0 20px 60px rgba(0,0,0,.6); }
+  .lb-cap{ color:#c5cfa8; font-size:14px; margin-top:14px; max-width:80ch; text-align:center; line-height:1.4; }
+  .lb-x{ position:absolute; top:16px; right:20px; width:42px; height:42px; border-radius:50%; border:1px solid #33401c; background:#1c2410; color:#799a42; font-size:22px; line-height:1; cursor:pointer; }
+
+  .lb-nav{ position:absolute; top:50%; transform:translateY(-50%); width:48px; height:48px; border-radius:50%; border:1px solid #33401c; background:#1c2410; color:#799a42; font-size:26px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0 0 3px; }
+  .lb-nav:hover,.lb-nav:focus-visible{ background:#1a1608; outline:2px solid #799a42; outline-offset:2px; }
+  .lb-prev{ left:18px; } .lb-next{ right:18px; }
+  .lb.single .lb-nav{ display:none; }
+  @media (max-width:600px){ .lb-nav{ width:40px; height:40px; font-size:22px; } .lb-prev{ left:8px; } .lb-next{ right:8px; } }
+
+  .wide-image{ height:340px; background:var(--img-bg); border-radius:12px; margin-top:36px; }
+
+  .panel-scrolls{ display:flex; flex-direction:column; gap:20px; margin-top:36px; }
+  .panel-scroll-group{ }
+  .panel-scroll-label{ display:flex; align-items:baseline; gap:8px; margin-bottom:10px; }
+  .panel-scroll-label .ptitle{ font-weight:700; color:var(--navy); font-size:15px; }
+  .panel-scroll-label .pcount{ font-size:12.5px; color:var(--gray); }
+  .panel-scroll-track{ display:flex; gap:14px; overflow-x:auto; padding-bottom:6px; scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; }
+  .panel-scroll-track::-webkit-scrollbar{ height:6px; }
+  .panel-scroll-track::-webkit-scrollbar-thumb{ background:#b6c2d9; border-radius:4px; }
+  .panel-scroll-item{ flex:0 0 auto; width:min(78vw,420px); height:260px; border-radius:12px; scroll-snap-align:start; overflow:hidden; background:var(--img-bg); border:1px solid var(--line); }
+  .panel-scroll-item.ph{ flex-direction:column; }
+  .panel-scroll-item img{ width:100%; height:100%; object-fit:cover; object-position:top; display:block; background:#fff; }
+
+  .diagram-card{ background:var(--chip-bg); display:flex; gap:12px; align-items:center; padding:14px 16px; border-radius:12px; margin-top:8px; text-decoration:none; }
+  .diagram-card .diagram-icon{ flex-shrink:0; }
+  .diagram-card .dtitle{ font-family:'Questrial',sans-serif; font-weight:700; font-size:13.5px; color:var(--navy); }
+  .diagram-card .dsub{ font-size:11.5px; color:var(--gray); }
+
+  .gallery-head{ padding-top:40px; }
+  .gallery-head .num{ font-family:'Questrial',sans-serif; font-weight:700; font-size:12px; color:var(--line); display:block; }
+  .gallery-head h2{ font-family:'Questrial',sans-serif; font-weight:700; font-size:23px; color:var(--navy); margin:4px 0 0; }
+  .gallery-row{ height:176px; margin-top:16px; }
+
+
+  /* ---------- v2: nuevos bloques ---------- */
+  .ph{ position:relative; background:var(--img-bg); border:1.5px dashed #b6c2d9; display:flex; align-items:center; justify-content:center; padding:16px; text-align:center; }
+  .ph::after{ content:attr(data-ph); font-size:12.5px; color:var(--gray); max-width:34ch; line-height:1.4; }
+  .tagline{ font-size:20px; font-weight:500; color:var(--blue-oscuro); margin:2px 0 0; line-height:1.3; }
+  .glance{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:18px 0 40px; padding:16px 0 0; border-top:1px solid var(--line); }
+  .glance dt{ font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--gray); }
+  .glance dd{ margin:4px 0 0; font-size:13.5px; font-weight:500; color:var(--navy); }
+  .two-col{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:12px; }
+  .pain, .panel-card{ background:var(--chip-bg); border-radius:12px; padding:16px; }
+  .pain h3, .panel-card h3, .decision h3{ font-size:14.5px; font-weight:700; color:var(--navy); margin:0 0 6px; }
+  .pain p, .panel-card p, .decision p{ font-size:14px; line-height:1.5; margin:0; }
+  .panels{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:8px; }
+  .decision{ display:flex; gap:14px; padding:14px 0; border-top:1px solid var(--line); }
+  .d-n{ flex:0 0 28px; height:28px; border-radius:50%; background:var(--navy); color:#fff; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; }
+  .draft-note{ font-size:12.5px !important; color:#b45309 !important; background:#fef3c7; border-radius:8px; padding:6px 10px; width:fit-content; }
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:8px; }
+  .stats-5{ grid-template-columns:repeat(5,1fr); }
+  .stats-3{ grid-template-columns:repeat(3,1fr); }
+  .gauges{ display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-top:8px; }
+  .gauge{ --c:#0cce6b; --t:#018642; --k:rgba(12,206,107,.16); border:1.5px solid var(--line); border-radius:12px; padding:22px 12px 16px; display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; }
+  .gauge.g-mid{ --c:#ffa400; --t:#c33300; --k:rgba(255,164,0,.18); }
+  .gauge.g-bad{ --c:#ff4e42; --t:#eb0f00; --k:rgba(255,78,66,.16); }
+  .g-ring{ position:relative; width:96px; height:96px; border-radius:50%; background:var(--k); }
+  .g-ring svg{ width:100%; height:100%; transform:rotate(-90deg); }
+  .g-ring circle{ fill:none; stroke-width:7; }
+  .g-track{ stroke:var(--k); }
+  .g-arc{ stroke:var(--c); stroke-linecap:round; stroke-dasharray:var(--s) 100; animation:gFill 1.1s cubic-bezier(.2,.7,.2,1) both; }
+  .g-ring b{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:500; color:var(--t); font-variant-numeric:tabular-nums; }
+  .gauge span{ font-size:13px; color:var(--gray); line-height:1.35; }
+  @keyframes gFill{ from{ stroke-dasharray:0 100; } }
+  @media (prefers-reduced-motion:reduce){ .g-arc{ animation:none; } }
+  .stat{ border:1.5px solid var(--line); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:4px; }
+  .stat b{ font-size:32px; font-weight:800; color:var(--navy); }
+  .stat span{ font-size:13px; color:var(--gray); }
+  .sub-h{ font-family:'Questrial',sans-serif; font-weight:700; font-size:15px; color:var(--navy); margin:26px 0 0; }
+  .stack-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:8px; }
+  .stack-grid > div{ border:1px solid var(--line); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:4px; }
+  .stack-grid b{ font-size:14px; color:var(--navy); }
+  .stack-grid span{ font-size:13.5px; line-height:1.45; color:var(--ink); }
+  .gallery-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:16px; }
+  .gallery-grid .img{ aspect-ratio:4/3; border-radius:12px; }
+  @media (max-width:760px){
+    .glance,.panels,.stats,.two-col,.stack-grid,.gallery-grid{ grid-template-columns:1fr 1fr; }
+    .gauges{ grid-template-columns:repeat(3,1fr); }
+  }
+
+  /* ---------- Modo edición de texto ---------- */
+  #edit-bar{ position:fixed; right:16px; bottom:16px; z-index:2000; display:flex; gap:8px; align-items:center;
+    background:rgba(15,45,107,.92); color:#fff; padding:8px 10px; border-radius:12px; font-size:12.5px; box-shadow:0 6px 24px rgba(15,23,42,.25); }
+  #edit-bar button{ font:inherit; font-weight:600; border:0; border-radius:8px; padding:6px 12px; cursor:pointer; background:#fff; color:var(--navy); }
+  #edit-bar button.on{ background:#22c55e; color:#fff; }
+  body.editing [data-edit]{ outline:1.5px dashed #22c55e; outline-offset:3px; cursor:text; }
+  body.editing [data-edit]:focus{ outline:2px solid #2563eb; background:#f0f7ff; }
+
+
+  /* ---------- Galería: tapa el case study y luego scroll horizontal ---------- */
+  .gallery-stage{
+    position:relative; z-index:4;
+    height:calc(100vh - 68px); min-height:560px;
+    background:#1c2410; color:#fff; overflow:hidden;
+  }
+  .g-viewport{ position:absolute; inset:0; overflow:hidden; }
+  .g-track{ display:flex; height:100%; width:max-content; will-change:transform; }
+  .g-item{ flex:0 0 100vw; width:100vw; height:100%; margin:0; position:relative; overflow:hidden; background:#1c2410; }
+  /* PARÁMETRO: posición vertical de las fotos de la galería.
+     50% = centrada · más alto (60%, 70%…) = la foto sube y se ve más su parte de abajo
+     · más bajo (40%, 30%…) = la foto baja y se ve más su parte de arriba.
+     Para una sola foto: <figure class="g-item" style="--g-img-y:70%"> */
+  .g-item{ --g-img-y:62%; }
+  .g-item img, .g-item video{ width:100%; height:100%; object-fit:cover; object-position:var(--g-img-x,50%) var(--g-img-y); display:block; }
+  .g-badge{ position:absolute; top:20px; left:clamp(20px,4vw,64px); z-index:3; display:flex; align-items:baseline; gap:10px;
+    padding:8px 14px; border-radius:999px; background:rgba(28,36,16,.88); border:1px solid #33401c; backdrop-filter:blur(6px); pointer-events:none; }
+  .g-badge .num{ font-weight:700; font-size:12px; color:#799a42; }
+  .g-badge h2{ margin:0; font-weight:800; font-size:16px; color:#c5cfa8; }
+  .g-progress{ position:absolute; left:clamp(20px,4vw,64px); right:clamp(20px,4vw,64px); bottom:20px; height:3px; z-index:3; background:rgba(255,255,255,.25); border-radius:3px; overflow:hidden; pointer-events:none; }
+  .g-progress i{ display:block; height:100%; width:0; background:#fff; border-radius:3px; }
+  .gallery-stage .ph{ background:rgba(255,255,255,.10); border:0; }
+  .gallery-stage .ph::after{ color:#fff; font-weight:600; font-size:18px; }
+  .g-item.ph{ box-shadow:inset -1px 0 0 rgba(255,255,255,.35); }
+
+  /* Galería: controles al terminar el recorrido (aparecen en la última foto) */
+  .g-end{ position:absolute; left:50%; bottom:44px; transform:translate(-50%,12px); z-index:6; display:flex; gap:10px; align-items:center;
+    opacity:0; pointer-events:none; transition:opacity .35s ease, transform .35s ease; }
+  .g-end.show{ opacity:1; pointer-events:auto; transform:translate(-50%,0); }
+  .g-end button,.g-end a{ font:600 14px/1 'Questrial',sans-serif; color:#c5cfa8; background:rgba(28,36,16,.88); border:1px solid #33401c; border-radius:999px;
+    padding:13px 20px; cursor:pointer; text-decoration:none; backdrop-filter:blur(6px); display:inline-flex; align-items:center; gap:8px; }
+  .g-end button:hover,.g-end a:hover,.g-end button:focus-visible,.g-end a:focus-visible{ color:#1c2410; background:#799a42; border-color:#799a42; outline:none; }
+  .g-end .g-close{ width:46px; height:46px; padding:0; justify-content:center; font-size:20px; }
+  @media (max-width:640px){ .g-end{ flex-wrap:wrap; justify-content:center; width:calc(100% - 32px); bottom:36px; } .g-end button,.g-end a{ padding:12px 16px; font-size:13px; } }
+
+  /* ---------- Galería: controles de edición (probar fotos / borrar) ---------- */
+  .g-editbar{ position:absolute; top:20px; right:clamp(20px,4vw,64px); z-index:5; display:flex; gap:8px; align-items:center; }
+  .g-editbar button{ font-family:'Questrial',sans-serif; font-size:12px; font-weight:700; border:0; border-radius:999px; padding:8px 14px; cursor:pointer; background:rgba(255,255,255,.14); color:#fff; backdrop-filter:blur(6px); }
+  .g-editbar button:hover{ background:rgba(255,255,255,.26); }
+  .g-editbar button.save{ background:#799a42; color:#1c2410; }
+  .g-editbar button.save:hover{ background:#e0bd57; }
+  .g-editbar span{ font-size:11px; color:rgba(255,255,255,.6); }
+  .g-item-tools{ position:absolute; left:16px; bottom:16px; z-index:4; display:flex; gap:8px; }
+  .g-item-tools button, .g-item-tools label{ font-family:'Questrial',sans-serif; font-size:12px; font-weight:600; border:0; border-radius:999px; padding:7px 12px; cursor:pointer; background:rgba(15,15,15,.55); color:#fff; backdrop-filter:blur(6px); display:inline-block; }
+  .g-item-tools button:hover, .g-item-tools label:hover{ background:rgba(15,15,15,.78); }
+  .g-item-tools button.g-del{ background:rgba(185,40,40,.65); }
+  .g-item-tools button.g-del:hover{ background:rgba(185,40,40,.9); }
+  .g-item-tools input[type=file]{ display:none; }
+  .g-editbar .g-msg{ font-size:13px; color:#fff; background:rgba(28,36,16,.88); padding:8px 14px; border-radius:999px; }
+  .g-editbar button.save{ font-size:14px; padding:10px 18px; }
+  .g-editbar button.save:disabled{ opacity:.45; cursor:default; }
+  .g-order .g-bar{ position:static; margin:0 0 10px; }
+  .g-help{ position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); z-index:20; width:min(440px,90vw); padding:24px 26px; border-radius:16px; background:#1c2410; border:1px solid #33401c; color:#c5cfa8; font:15px/1.5 'Questrial',sans-serif; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+  .g-help p{ margin:0 0 10px; } .g-help b{ color:#fbfae3; } .g-help ol{ margin:0 0 12px; padding-left:20px; } .g-help li{ margin-bottom:6px; }
+  .g-help div{ display:flex; gap:10px; justify-content:flex-end; margin-top:14px; }
+  .g-help button{ font:600 14px 'Questrial',sans-serif; border-radius:999px; padding:10px 18px; cursor:pointer; border:1px solid #33401c; background:transparent; color:#c5cfa8; }
+  .g-help button.ok{ background:#799a42; border-color:#799a42; color:#1c2410; }
+  .g-item-tools button.on{ background:#799a42; color:#1c2410; }
+  .g-item-tools .g-reset{ display:none; }
+  .g-item.g-adjusting .g-reset{ display:inline-block; }
+  .g-item.g-adjusting{ cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .g-item.g-adjusting.g-dragging{ cursor:grabbing; }
+  .g-item.g-adjusting img{ -webkit-user-drag:none; pointer-events:none; }
+  .g-item.g-adjusting::after{ content:'Arrastra la foto para moverla'; position:absolute; left:50%; top:140px; transform:translateX(-50%); z-index:3; padding:8px 16px; border-radius:999px; background:rgba(28,36,16,.88); color:#c5cfa8; font:600 13px/1 'Questrial',sans-serif; pointer-events:none; transition:opacity .25s; }
+  .g-item.g-adjusting.g-dragging::after{ opacity:0; }
+
+  /* Galería: panel para ordenar arrastrando miniaturas */
+  .g-order{ position:absolute; left:clamp(20px,4vw,64px); right:clamp(20px,4vw,64px); bottom:40px; z-index:6; padding:12px 14px 14px; border-radius:14px; background:rgba(28,36,16,.82); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.14); }
+  .g-order[hidden]{ display:none; }
+  .g-order p{ margin:0 0 10px; font-family:'Questrial',sans-serif; font-size:12px; font-weight:600; color:rgba(255,255,255,.7); }
+  .g-order-list{ display:flex; gap:10px; overflow-x:auto; padding-bottom:2px; }
+  .g-thumb{ position:relative; flex:0 0 auto; width:132px; height:76px; border-radius:8px; overflow:hidden; cursor:grab; outline:2px solid transparent; outline-offset:2px; user-select:none; background:#000; }
+  .g-thumb:active{ cursor:grabbing; }
+  .g-thumb img{ width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; }
+  .g-thumb b{ position:absolute; left:6px; top:6px; min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:rgba(15,15,15,.7); color:#fff; font:700 11px/20px 'Questrial',sans-serif; text-align:center; pointer-events:none; }
+  .g-thumb.dragging{ opacity:.35; outline-color:#799a42; }
+
+
+  /* ---------- Paneles que se tapan entre sí (el sidebar queda fijo) ---------- */
+  .slide{
+    position:sticky; top:68px;
+    background:#fff;
+    min-height:calc(100vh - 68px);
+    margin:0 -20px; padding:36px 20px 56px;
+    border-radius:22px 22px 0 0;
+    box-shadow:0 -16px 36px rgba(15,23,42,.09);
+  }
+  .slide > .section:first-child{ padding-top:0; }
+  .slide.intro{ padding-top:0; border-radius:0; box-shadow:none; min-height:0; position:relative; }
+
+
+  /* ---------- Design system (sección) ---------- */
+  .ds-h{ font-size:15px; font-weight:700; color:var(--navy); margin:28px 0 10px; padding-top:18px; border-top:1px solid var(--line); }
+  .ds-cap{ font-size:12px !important; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--gray) !important; margin:10px 0 8px !important; }
+  .ds-swatches{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .ds-swatch{ display:flex; flex-direction:column; gap:3px; font-size:12px; }
+  .ds-swatch i{ display:block; height:64px; border-radius:var(--radius-md); border:1px solid rgba(15,23,42,.08); margin-bottom:4px; }
+  .ds-swatch b{ font-size:12.5px; color:var(--navy); }
+  .ds-swatch span{ color:var(--gray); font-variant-numeric:tabular-nums; }
+  .ds-swatch em{ font-style:normal; color:var(--ink); line-height:1.35; }
+  .ds-aa{ text-decoration:none; align-self:flex-start; font-size:10.5px; font-weight:600; color:#166534; background:#dcfce7; padding:2px 7px; border-radius:var(--radius-pill); margin-top:2px; }
+  .ds-types{ display:flex; flex-direction:column; }
+  .ds-type{ display:flex; align-items:baseline; justify-content:space-between; gap:20px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .ds-type > div{ display:flex; flex-direction:column; gap:2px; flex:0 0 150px; }
+  .ds-type b{ font-size:12.5px; color:var(--navy); }
+  .ds-type div span{ font-size:11.5px; color:var(--gray); }
+  .ds-type > span{ text-align:right; min-width:0; }
+  .ds-two{ display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .ds-spaces{ display:flex; flex-direction:column; gap:8px; }
+  .ds-space{ display:flex; align-items:center; gap:10px; font-size:12px; color:var(--gray); }
+  .ds-space i{ display:block; height:12px; background:var(--blue); border-radius:3px; }
+  .ds-radii{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .ds-radii > div{ display:flex; flex-direction:column; gap:6px; font-size:11.5px; color:var(--gray); }
+  .ds-radii i{ display:block; height:52px; background:var(--chip-bg); border:1.5px solid var(--blue); }
+  .ds-states{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px 12px; }
+  .ds-states > div{ display:flex; flex-direction:column; gap:6px; }
+  .ds-states .btn{ display:block; cursor:default; }
+  .ds-states em, .ds-comp em{ font-style:normal; font-size:11.5px; color:var(--gray); }
+  .ds-pill{ display:inline-block; background:var(--blue); color:#fff; font-weight:600; font-size:13.5px; padding:8px 14px; border-radius:50px; }
+  /* Botones heredados de la plantilla */
+  .btn-fu{ display:inline-flex; align-items:center; gap:8px; font-family:'Questrial',sans-serif; font-size:12px; letter-spacing:.12em; text-transform:uppercase; padding:12px 24px; border-radius:4px; cursor:default; }
+  .btn-fu-gold{ background:transparent; color:var(--blue-oscuro); border:1px solid var(--blue-oscuro); }
+  .btn-fu-gold-solid{ background:var(--blue); color:#1c2410; border:1px solid var(--blue); }
+  .btn-fu-dark{ background:#1c2410; color:#e3e6cf; border:1px solid rgba(121,154,66,.3); }
+  .btn-fu-wa{ background:#25D366; color:#fff; border:1px solid #25D366; }
+
+  /* Matriz de estados de botones (sobre fondo oscuro, lista para exportar) */
+  .btn-matrix{ background:#1c2410; border-radius:12px; padding:22px 22px 18px; margin-top:6px; }
+  .btn-matrix .bm-grid{ display:grid; grid-template-columns:92px repeat(4,1fr); gap:18px 14px; align-items:center; }
+  .btn-matrix .bm-h{ font:600 10.5px/1.2 'Questrial',sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#799a42; }
+  .btn-matrix .bm-h small{ display:block; margin-top:3px; font:400 10.5px/1.3 'Questrial',sans-serif; letter-spacing:0; text-transform:none; color:#6b7260; }
+  .btn-matrix .bm-row{ font:600 11.5px/1.3 'Questrial',sans-serif; color:#e3e6cf; }
+  .btn-matrix .bm-row small{ display:block; font-weight:400; font-size:10.5px; color:#6b7260; }
+  .btn-matrix .bm{ display:inline-flex; align-items:center; justify-content:center; width:100%; font-family:'Questrial',sans-serif; font-size:11px; letter-spacing:.1em; text-transform:uppercase; padding:11px 8px; border-radius:4px; border:1px solid transparent; white-space:nowrap; cursor:default; }
+  .bm-gold{ background:transparent; color:#799a42; border-color:#799a42; }
+  .bm-gold.is-hover{ background:#799a42; color:#1c2410; }
+  .bm-gold.is-press{ background:rgba(121,154,66,.22); color:#799a42; transform:translateY(1px); }
+  .bm-solid{ background:#799a42; color:#1c2410; border-color:#799a42; }
+  .bm-solid.is-hover{ background:#b9cc8f; border-color:#b9cc8f; }
+  .bm-solid.is-press{ background:#5f7d2e; border-color:#5f7d2e; transform:translateY(1px); }
+  .bm-dark{ background:#33401c; color:#e3e6cf; border-color:rgba(121,154,66,.2); }
+  .bm-dark.is-hover{ border-color:#799a42; color:#799a42; }
+  .bm-dark.is-press{ background:#1c2410; border-color:#799a42; color:#799a42; transform:translateY(1px); }
+  .bm-wa{ background:#25D366; color:#fff; border-color:#25D366; }
+  .bm-wa.is-hover{ background:#1ebe5c; border-color:#1ebe5c; }
+  .bm-wa.is-press{ background:#17a84f; border-color:#17a84f; transform:translateY(1px); }
+  .btn-matrix .is-focus{ outline:3px solid #799a42; outline-offset:3px; }
+  .btn-matrix .is-disabled{ opacity:.4; }
+  .btn-matrix .bm-note{ margin:16px 0 0; font:400 11px/1.45 'Questrial',sans-serif; color:#6b7260; }
+  @media (max-width:760px){ .btn-matrix .bm-grid{ grid-template-columns:70px repeat(4,1fr); gap:14px 8px; } .btn-matrix .bm{ font-size:9px; padding:9px 4px; letter-spacing:.04em; } }
+
+  /* Diseño gráfico */
+  .dg-logos{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:6px; }
+  .dg-logo{ display:flex; flex-direction:column; gap:8px; }
+  .dg-tile{ border-radius:12px; aspect-ratio:16/10; display:flex; align-items:center; justify-content:center; padding:18px; border:1px solid var(--line); overflow:hidden; }
+  .dg-tile img{ max-width:100%; max-height:100%; display:block; }
+  .dg-tile.dark{ background:#1c2410; border-color:#1c2410; }
+  .dg-tile.black{ background:#000; border-color:#000; }
+  .dg-tile.gold{ background:#799a42; border-color:#799a42; }
+  .dg-tile.light{ background:#f4f5e6; }
+  .dg-tile.grey{ background:#8c8c8c; border-color:#8c8c8c; }
+  .dg-tile.charcoal{ background:#3a3a3a; border-color:#3a3a3a; }
+  .dg-tile.dg-pair{ gap:18px; }
+  .dg-tile.dg-pair img{ max-width:46%; max-height:100%; width:auto; height:auto; }
+  .dg-ink{ filter:brightness(0); }
+  .dg-ink-white{ filter:brightness(0) invert(1); }
+  .dg-logo em{ font-style:normal; font-size:11.5px; color:var(--gray); line-height:1.4; }
+  .dg-logo em b{ color:var(--navy); font-weight:700; }
+  .dg-hl{ background:#1c2410; border-radius:12px; padding:26px 22px 20px; display:flex; justify-content:space-around; gap:14px; flex-wrap:wrap; }
+  .dg-hl figure{ margin:0; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .dg-hl img{ width:88px; height:88px; border-radius:50%; display:block; }
+  .dg-hl figcaption{ font:500 12px/1.2 'Questrial',sans-serif; color:#c5cfa8; }
+  .dg-posts{ display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-top:6px; }
+  .dg-posts figure{ margin:0; }
+  .dg-posts img{ width:100%; height:auto; display:block; border-radius:12px; border:1px solid var(--line); }
+  .dg-posts figcaption{ font-size:12.5px; color:var(--gray); margin-top:8px; line-height:1.4; }
+  .dg-posts figcaption b{ color:var(--navy); font-weight:700; }
+  .dg-pano{ display:block; width:100%; padding:0; margin:6px 0 0; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#1c2410; cursor:zoom-in; position:relative; }
+  .dg-pano img{ width:100%; height:auto; display:block; }
+  .dg-pano-hint{ position:absolute; right:12px; bottom:10px; font:500 12px/1 'Questrial',sans-serif; color:#fbfae3; background:rgba(28,36,16,.8); padding:7px 11px; border-radius:999px; }
+  .pano-lb{ position:fixed; inset:0; z-index:9999; background:rgba(10,14,6,.94); display:none; }
+  .pano-lb.open{ display:block; }
+  .pano-lb-track{ position:absolute; inset:0; overflow-x:auto; overflow-y:hidden; display:flex; align-items:center; overscroll-behavior:contain; }
+  .pano-lb-track img{ height:min(88vh,1100px); width:auto; max-width:none; display:block; margin:0 40px; border-radius:8px; }
+  .pano-lb-x{ position:absolute; top:16px; right:20px; z-index:2; width:44px; height:44px; border-radius:50%; border:1px solid rgba(255,255,255,.3); background:rgba(28,36,16,.85); color:#fff; font-size:26px; line-height:1; cursor:pointer; }
+  .pano-lb-cap{ position:absolute; left:50%; bottom:14px; transform:translateX(-50%); font:500 13px/1 'Questrial',sans-serif; color:#c5cfa8; pointer-events:none; }
+  .dg-flyer{ display:grid; grid-template-columns:minmax(0,1fr); max-width:300px; margin-top:6px; }
+  /* Las 3 piezas con la misma altura: cada ancho es proporcional a su relación de aspecto */
+  .dg-flyer.dg-flyer-3{ display:flex; max-width:none; gap:16px; align-items:flex-start; }
+  .dg-flyer.dg-flyer-3 figure{ min-width:0; }
+  .dg-flyer.dg-flyer-3 figure:nth-child(1){ flex:0.6667 1 0; }
+  .dg-flyer.dg-flyer-3 figure:nth-child(n+2){ flex:0.6987 1 0; }
+  @media (max-width:760px){ .dg-flyer.dg-flyer-3{ flex-wrap:wrap; } .dg-flyer.dg-flyer-3 figure:nth-child(n){ flex:1 1 45%; } }
+  .dg-flyer figure{ margin:0; }
+  .yt-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:6px; }
+  @media (max-width:760px){ .yt-grid{ grid-template-columns:minmax(0,1fr); max-width:340px; } }
+  .yt-grid figure{ margin:0; }
+  .yt-short{ position:relative; display:block; width:100%; aspect-ratio:9/16; padding:0; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#1c2410; cursor:pointer; }
+  .yt-short img{ width:100%; height:100%; object-fit:cover; display:block; transition:transform .4s ease; }
+  .yt-short:hover img{ transform:scale(1.03); }
+  .yt-short iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .yt-play{ position:absolute; left:50%; top:50%; width:56px; height:56px; margin:-28px 0 0 -28px; border-radius:50%; display:grid; place-items:center; background:rgba(28,36,16,.82); color:#fbfae3; border:1px solid rgba(255,255,255,.25); backdrop-filter:blur(4px); transition:background .2s, transform .2s; }
+  .yt-short:hover .yt-play, .yt-short:focus-visible .yt-play{ background:#799a42; color:#1c2410; transform:scale(1.06); }
+  .yt-short:focus-visible{ outline:2px solid #799a42; outline-offset:3px; }
+  .yt-grid figcaption{ font-size:12.5px; color:var(--gray); margin-top:8px; line-height:1.4; }
+  .yt-grid figcaption b{ color:var(--navy); }
+  .yt-more{ margin:14px 0 0 !important; font-size:14px; }
+  .yt-more a{ color:var(--blue-oscuro); text-decoration:none; font-weight:600; }
+  .yt-more a:hover{ text-decoration:underline; }
+  .dg-flyer img{ width:100%; height:auto; display:block; border-radius:12px; border:1px solid var(--line); }
+  .dg-flyer figcaption{ font-size:12.5px; color:var(--gray); margin-top:8px; line-height:1.4; }
+  .dg-flyer figcaption b{ color:var(--navy); font-weight:700; }
+  @media (max-width:760px){ .dg-posts-4{ grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:760px){ .dg-logos{ grid-template-columns:1fr 1fr; } }
+  .ds-comps{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .ds-comp{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; }
+  .ds-comp .stat b{ font-size:26px; }
+  .ds-badge{ display:flex; align-items:center; gap:10px; }
+  .ds-badge-icon{ width:32px; height:32px; border-radius:50%; background:var(--chip-bg); flex-shrink:0; }
+  .ds-badge b{ display:block; font-size:12.5px; color:var(--ink); }
+  .ds-badge small{ display:block; font-size:11px; color:var(--gray); }
+  .ds-review-stars{ color:#f59e0b; font-size:13px; letter-spacing:1px; }
+  .ds-review span{ display:block; font-size:11.5px; color:#10b981; font-weight:600; margin-top:2px; }
+  .ds-grid-specs{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .ds-grid-card{ background:var(--chip-bg); border-radius:12px; padding:14px 16px; }
+  .ds-grid-card b{ display:block; font-size:12.5px; color:var(--ink); margin-bottom:4px; }
+  .ds-grid-card span{ display:block; font-size:11.5px; color:var(--gray); line-height:1.4; }
+  .ds-sub{ font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--gray); margin:22px 0 12px; }
+  .ds-icons{ display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:18px 10px; }
+  .ds-icon-tile{ display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .ds-icon-chip{ width:52px; height:52px; border-radius:50%; background:#fff; box-shadow:inset 0 0 0 1.5px rgba(121,154,66,.38); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .ds-icon-chip svg{ width:24px; height:24px; stroke:#799a42; }
+  .ds-icon-tile span{ font-size:12px; line-height:1.3; color:var(--gray); text-align:center; }
+  @media (max-width:760px){ .ds-grid-specs{ grid-template-columns:1fr; } }
+  .ds-code{ margin:0; padding:16px 18px; background:#0f172a; color:#dbe4ff; border-radius:var(--radius-md); font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; overflow:auto; }
+  .ds-ph{ height:220px; margin-top:20px; border-radius:var(--radius-md); }
+  /* estados reales de los botones */
+  .btn{ transition:background .15s, box-shadow .15s; }
+  .btn-solid:hover, .btn-solid.is-hover{ background:var(--navy-hover); }
+  .btn-outline:hover, .btn-outline.is-hover{ background:var(--chip-bg); }
+  .btn:focus-visible, .btn.is-focus{ outline:2px solid var(--blue); outline-offset:2px; }
+  @media (max-width:760px){ .ds-swatches{ grid-template-columns:repeat(2,1fr); } .ds-two,.ds-comps{ grid-template-columns:1fr; } .ds-states{ grid-template-columns:1fr 1fr; } }
+
+  @media (max-width:1180px){
+    .case-study{ flex-direction:column; }
+    .sidebar{ position:static; width:100%; }
+  }
+
+  .nav-links a.nav-back{ border:1px solid #33401c; }
+  .g-bar{ position:absolute; top:20px; right:clamp(20px,4vw,64px); z-index:7; display:flex; gap:8px; align-items:center; font-family:'Questrial',sans-serif; }
+  .g-bar button{ font:700 12px 'Questrial',sans-serif; border:0; border-radius:999px; padding:8px 14px; cursor:pointer; background:rgba(28,36,16,.88); color:#c5cfa8; border:1px solid #33401c; }
+  .g-bar button.save{ background:#799a42; color:#1c2410; border-color:#799a42; }
+  .g-bar span{ font-size:11px; color:rgba(255,255,255,.75); }
+
+  /* ---------- Sikua: intro en video y botones ---------- */
+  #frame-logo .intro-video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1; }
+  #frame-logo .intro-scrim{ position:absolute; inset:0; z-index:2; background:linear-gradient(180deg, rgba(28,36,16,.15) 0%, rgba(28,36,16,.35) 55%, rgba(28,36,16,.85) 100%); }
+  #frame-logo .intro-copy{ opacity:0; transition:opacity 1.1s ease; }
+  #frame-logo .intro-copy.is-on{ opacity:1; }
+  @media (prefers-reduced-motion:reduce){ #frame-logo .intro-copy{ opacity:1; transition:none; } }
+  #frame-logo .intro-copy{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:3; text-align:center; width:min(880px,88vw); }
+  #frame-logo .intro-eyebrow{ display:block; font:400 13px/1.4 'Questrial',sans-serif; letter-spacing:.26em; text-transform:uppercase; color:#fbfae3; opacity:.85; margin-bottom:22px; }
+  #frame-logo .intro-logo{ width:min(640px,80vw); height:auto; display:block; margin:0 auto; filter:drop-shadow(0 6px 30px rgba(0,0,0,.45)); }
+  #frame-logo .intro-tag{ font:400 clamp(16px,1.6vw,20px)/1.5 'Questrial',sans-serif; color:#fbfae3; margin:22px auto 0; max-width:560px; text-shadow:0 2px 14px rgba(0,0,0,.5); }
+  #frame-logo-tagline{ color:#fbfae3; opacity:.75; }
+  .site-header{ background:var(--blue-oscuro); border-bottom-color:#4e6329; }
+  .nav-wordmark-img{ height:30px; }
+  .btn-sk{ display:inline-flex; align-items:center; gap:8px; font-family:'Archivo',sans-serif; font-size:14px; padding:11px 24px; border-radius:999px; cursor:default; border:2px solid transparent; transition:none; }
+  .btn-sk-green{ background:#5d7632; color:#fff; border-color:#5d7632; }
+  .btn-sk-green.is-hover{ background:#fbfae3; color:#33401c; box-shadow:inset 0 0 0 1.5px #799a42, 0 10px 24px rgba(51,64,28,.22); }
+  .btn-sk-green.is-press{ background:#fbfae3; color:#33401c; transform:translateY(1px) scale(.97); box-shadow:0 0 0 2px #fbfae3, 0 0 0 4px #799a42, inset 0 3px 6px rgba(51,64,28,.25); }
+  .btn-sk-green.is-focus{ outline:3px solid rgba(121,154,66,.45); outline-offset:3px; }
+  .btn-sk-outline{ background:transparent; color:#5d7632; border-color:#799a42; }
+  .btn-sk-blue{ background:#4770db; color:#fff; border-color:#4770db; }
+  .btn-sk-wa{ background:#25D366; color:#0b3d2c; border-color:#25D366; }
+  .sk-states em{ max-width:180px; }
+  /* ---------- Sikua: bloques nuevos ---------- */
+  .slide{ padding-bottom:40vh !important; }
+  .slide.intro{ padding-bottom:20vh !important; }
+  /* Pausa tras la última sección antes de la galería (mismo margen que el resto) */
+  .main::after{ content:""; display:block; height:40vh; }
+  .sk-quote{ margin:22px 0 0; padding:18px 22px; border-left:3px solid #799a42; background:#f4f5e6; border-radius:0 12px 12px 0; }
+  .sk-quote p{ font-size:16px; line-height:1.6; color:var(--navy); margin:0; font-style:italic; }
+  .sk-quote cite{ display:block; margin-top:8px; font-size:12px; font-style:normal; letter-spacing:.08em; text-transform:uppercase; color:#6b7260; }
+  .sk-extra{ display:flex; gap:12px; align-items:flex-start; margin-top:16px; padding:14px 16px; border:1px dashed #c5cfa8; border-radius:12px; }
+  .sk-extra p{ margin:0; font-size:14px; }
+  .sk-extra__tag, .sk-soon, .sm-tag{ flex:0 0 auto; display:inline-block; font:600 10.5px/1 'Questrial',sans-serif; letter-spacing:.08em; text-transform:uppercase; padding:5px 9px; border-radius:999px; background:#4770db; color:#fff; vertical-align:middle; }
+  .sk-soon{ background:#33401c; margin-left:6px; }
+  .sk-soon--extra, .sm-tag{ background:#4770db; }
+  .sm-tag{ margin-left:6px; }
+  .sitemap{ margin-top:12px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .sm-global{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:10px 12px; background:#33401c; border-radius:10px; }
+  .sm-global span{ font-size:11.5px; color:#fbfae3; background:rgba(251,250,227,.12); padding:5px 9px; border-radius:999px; }
+  .sm-global .sm-global__label{ background:#799a42; color:#fff; font-weight:600; }
+  .sm-cols{ display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-top:12px; }
+  .sm-col{ display:flex; flex-direction:column; gap:8px; }
+  .sm-col__h{ font:700 12px/1 'Archivo',sans-serif; letter-spacing:.1em; text-transform:uppercase; color:#fff; background:#799a42; padding:9px 10px; border-radius:8px; text-align:center; }
+  .sm-col--private .sm-col__h{ background:#1c2410; }
+  .sm-page{ background:#f4f5e6; border:1px solid #e3e6cf; border-radius:8px; padding:9px 10px; }
+  .sm-page b{ display:block; font-size:12.5px; color:var(--navy); margin-bottom:5px; }
+  .sm-page ul{ margin:0; padding:0 0 0 14px; }
+  .sm-page li{ font-size:11.5px; line-height:1.45; color:#545454; }
+  .sm-col--private .sm-page{ background:#fff; border-style:dashed; }
+  .sk-flow{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; }
+  .sk-flow__step{ font-size:13px; padding:9px 14px; border-radius:999px; background:#f4f5e6; border:1px solid #c5cfa8; color:#33401c; }
+  .sk-flow__step.is-key{ background:#799a42; border-color:#799a42; color:#fff; }
+  .sk-flow__arrow{ color:#799a42; font-size:15px; }
+  .sk-api{ display:grid; grid-template-columns:1fr; gap:0; margin-top:10px; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .sk-api > div{ display:grid; grid-template-columns:260px 1fr; gap:14px; padding:10px 14px; border-top:1px solid var(--line); font-size:13px; }
+  .sk-api > div:first-child{ border-top:0; }
+  .sk-api code{ font:12.5px/1.4 ui-monospace,Menlo,monospace; color:#33401c; }
+  .sk-api span{ color:#545454; }
+  .sk-tables{ display:grid; grid-template-columns:1fr 1.6fr; gap:12px; margin-top:10px; }
+  .sk-tables > div{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; background:#f4f5e6; border-radius:12px; padding:12px; }
+  .sk-tables b{ width:100%; font-size:13px; color:var(--navy); }
+  .sk-tables span{ font:12px ui-monospace,Menlo,monospace; background:#fff; border:1px solid #e3e6cf; padding:4px 8px; border-radius:6px; color:#33401c; }
+  @media (max-width:1100px){ .sm-cols{ grid-template-columns:repeat(3,1fr); } }
+  @media (max-width:760px){ .sm-cols{ grid-template-columns:1fr 1fr; } .sk-api > div{ grid-template-columns:1fr; gap:4px; } .sk-tables{ grid-template-columns:1fr; } }
+
+  .nav-links a{ color:#fbfae3 !important; }
+  .nav-links a:hover{ color:#33401c !important; background:#fbfae3 !important; }
+  .nav-links a.btn-nav{ background:#33401c !important; color:#fbfae3 !important; }
+  .nav-links a.btn-nav:hover{ background:#1c2410 !important; color:#fff !important; }
+  .nav-links a.nav-back{ border-color:rgba(251,250,227,.7) !important; }
+
+/* Íconos de trazo en las tarjetas */
+.ic{width:19px;height:19px;flex:none;fill:none;stroke:#799a42;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pain h3,.panel-card h3{display:flex;align-items:center;gap:8px}
+
+/* Botón en vivo del design system: mismos estados que el sitio */
+.btn-sk-live{cursor:pointer;font:inherit;font-family:'Archivo',sans-serif;font-size:14px;
+  background:linear-gradient(to right,#fbfae3 50%,#799a42 50%) right/200% 100% no-repeat;
+  transition:background-position .45s cubic-bezier(.2,.7,.2,1),color .3s,box-shadow .3s,transform .12s}
+.btn-sk-live .arr{display:inline-block;transition:transform .3s}
+.btn-sk-live:hover{background-position:left;color:#33401c;box-shadow:inset 0 0 0 1.5px #799a42,0 10px 24px rgba(51,64,28,.22)}
+.btn-sk-live:hover .arr{transform:translateX(4px)}
+.btn-sk-live:active{transform:translateY(1px) scale(.97);box-shadow:0 0 0 2px #fbfae3,0 0 0 4px #799a42,inset 0 3px 6px rgba(51,64,28,.25)}
+.btn-sk-live:focus{outline:none}
+.btn-sk-live:focus-visible{outline:3px solid rgba(121,154,66,.45);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.btn-sk-live,.btn-sk-live .arr{transition:none}}
+/* Íconos en las tarjetas de Mi rol */
+.stack-grid b{display:flex;align-items:center;gap:8px}
+
+/* Las imágenes declaran su tamaño (sin saltos al cargar) y mantienen su proporción */
+:where(img[width][height]){height:auto}
+
+.g-editbar{top:66px;z-index:8}
+.g-item-tools{top:140px;bottom:auto;left:clamp(20px,4vw,64px)}
+.g-item-tools label{font-size:13px;padding:9px 16px;background:#799a42;color:#1c2410}
+.g-item-tools label:hover{background:#fbfae3}
+.g-editbar button:disabled{opacity:.45;cursor:default}
+.g-item-tools label{color:#fff}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-3.6 3.8-5.5 7-5.5s6 1.9 7 5.5"/></symbol>
+  <symbol id="ic-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.8-3 3-4.6 5.5-4.6s4.7 1.6 5.5 4.6"/><circle cx="16.5" cy="9" r="2.4"/><path d="M15.8 14.5c2.2.1 4 1.5 4.7 4.2"/></symbol>
+  <symbol id="ic-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="ic-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+  <symbol id="ic-home" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 9.5V19h11V9.5"/><path d="M10.5 19v-4.5h3V19"/></symbol>
+  <symbol id="ic-tag" viewBox="0 0 24 24"><path d="M3.5 12.5V4.5h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.4"/></symbol>
+  <symbol id="ic-inbox" viewBox="0 0 24 24"><path d="M4 13l2.5-7.5h11L20 13v6H4z"/><path d="M4 13h4.5l1 2h5l1-2H20"/></symbol>
+  <symbol id="ic-calc" viewBox="0 0 24 24"><rect x="5.5" y="3.5" width="13" height="17" rx="2"/><path d="M8.5 7.5h7M8.5 12h1M11.5 12h1M14.5 12h1M8.5 15.5h1M11.5 15.5h1M14.5 15.5h1"/></symbol>
+  <symbol id="ic-cash" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="ic-clipboard" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5V3h6v1.5M8.5 10h7M8.5 13.5h7M8.5 17h4"/></symbol>
+  <symbol id="ic-chat" viewBox="0 0 24 24"><path d="M4 18.5l1.2-3.6A7.5 7.5 0 1 1 8.6 18z"/><path d="M9 11h6M9 14h4"/></symbol>
+  <symbol id="ic-map" viewBox="0 0 24 24"><path d="M9 5L3.5 7v12L9 17l6 2 5.5-2V5L15 7z"/><path d="M9 5v12M15 7v12"/></symbol>
+  <symbol id="ic-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M6 18l1.6-1.6M16.4 7.6L18 6"/></symbol>
+  <symbol id="ic-spark" viewBox="0 0 24 24"><path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8z"/><path d="M18.5 16v4M16.5 18h4"/></symbol>
+  <symbol id="ic-rocket" viewBox="0 0 24 24"><path d="M14 4c3 0 6 3 6 6l-6.5 6.5-6-6z"/><path d="M7.5 10.5L4.5 11l2 3M13.5 16.5L13 19.5l-3-2"/><circle cx="15" cy="9" r="1.5"/></symbol>
+  <symbol id="ic-flow" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18.5" cy="12" r="2"/><path d="M7.5 12h2.5M14 12h2.5"/></symbol>
+  <symbol id="ic-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></symbol>
+  <symbol id="ic-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.3"/><circle cx="17.5" cy="6" r="2.3"/><circle cx="17.5" cy="18" r="2.3"/><path d="M8 11l7.4-3.9M8 13l7.4 3.9"/></symbol>
+  <symbol id="ic-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8 8"/></symbol>
+  <symbol id="ic-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></symbol>
+  <symbol id="ic-flag" viewBox="0 0 24 24"><path d="M5.5 21V4"/><path d="M5.5 4.5h11l-2 3.5 2 3.5h-11"/></symbol>
+  <symbol id="ic-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+  <symbol id="ic-drop" viewBox="0 0 24 24"><path d="M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0c0-4.3 6-10.5 6-10.5z"/></symbol>
+  <symbol id="ic-cursor" viewBox="0 0 24 24"><path d="M6 4l12 6.5-5.2 1.4L10.5 17z"/><path d="M13 12.5l4.5 5"/></symbol>
+  <symbol id="ic-layers" viewBox="0 0 24 24"><path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"/></symbol>
+  <symbol id="ic-move" viewBox="0 0 24 24"><path d="M12 3.5v17M8.5 7L12 3.5 15.5 7M8.5 17l3.5 3.5 3.5-3.5"/></symbol>
+  <symbol id="ic-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+  <symbol id="ic-star" viewBox="0 0 24 24"><path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/></symbol>
+  <symbol id="ic-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.2 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.2-3.5-8.5s1.1-6.1 3.5-8.5z"/></symbol>
+  <symbol id="ic-a11y" viewBox="0 0 24 24"><circle cx="12" cy="4.8" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v4.5M12 14.5L9 20M12 14.5l3 5.5"/></symbol>
+  <symbol id="ic-palette" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.9-.9 1.6-2-.4-1.4.6-2.5 2-2.5H18a2.5 2.5 0 0 0 2.5-2.5A8.5 8.5 0 0 0 12 3.5z"/><circle cx="8" cy="11" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/></symbol>
+  <symbol id="ic-gauge" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/></symbol>
+
+</svg>
+
+  <!-- ===== Frame 1 — Logo 3D flotando ===== -->
+  <header class="site-header">
+    <nav class="nav-inner">
+      <a href="#" class="nav-logo">
+        <img class="nav-wordmark-img" src="img/gallery/sk/logo-sikua.webp" alt="Sikua Tours" width="1200" height="232">
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html?s=proyectos" class="nav-back">← Proyectos</a></li>
+        <li><a href="#">Inicio</a></li>
+        <li><a href="#problema">El problema</a></li>
+        <li><a href="#solucion">La solución</a></li>
+        <li><a href="#stack">Stack y decisiones</a></li>
+        <li><a href="https://sikua-tours-demo.pages.dev" target="_blank" rel="noopener" class="btn-nav">Ver demo en vivo ↗</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div id="frame-logo">
+    <video class="intro-video" src="img/gallery/sk/intro-sikua.mp4" poster="img/gallery/sk/intro-sikua-poster.webp" preload="auto" autoplay muted loop playsinline aria-hidden="true" tabindex="-1"></video>
+    <div class="intro-scrim"></div>
+    <div class="intro-copy">
+      <span class="intro-eyebrow">Case study · Talamanca, Costa Rica</span>
+      <img class="intro-logo" src="img/gallery/sk/logo-sikua.webp" alt="Sikua Tours" width="1200" height="232">
+    </div>
+    <div id="frame-logo-tagline">Scroll para ver el sitio</div>
+  </div>
+
+  <!-- ===== Frame 3 — Dispositivos: render 3D del sitio en monitor, laptop, tablet y celular ===== -->
+  <div id="frame-dispositivos">
+    <video src="img/gallery/sk/dispositivos-sikua.mp4" poster="img/gallery/sk/dispositivos-sikua-poster.webp" muted loop playsinline disablepictureinpicture preload="metadata" aria-label="Recorrido del sitio de Sikua Tours en monitor, laptop, tablet y celular"></video>
+  </div>
+
+  <!-- ===== Case study content ===== -->
+  <div class="case-study">
+    <aside class="sidebar">
+      <a class="back-link" href="index.html?s=proyectos">← Volver al portafolio</a>
+      <div class="brand">
+        <span class="wordmark">Sikua Tours</span>
+      </div>
+      <span class="role-eyebrow">MARCA · UX/UI · DEV</span>
+      <nav class="nav">
+        <a href="#problema">El problema</a>
+        <a href="#solucion">La solución</a>
+        <a href="#proceso">Decisiones de diseño</a>
+        <a href="#sistema">Design system</a>
+        <a href="#diseno-grafico">Diseño gráfico</a>
+        <a href="#admin">Panel admin</a>
+        <a href="#resultados">Resultados</a>
+        <a href="#rol">Mi rol</a>
+        <a href="#arquitectura">Arquitectura</a>
+        <a href="#stack">Stack</a>
+        <a href="#rendimiento">Rendimiento</a>
+        <a href="#aprendizajes">Aprendizajes</a>
+        <a href="#galeria">Galería</a>
+      </nav>
+      <div class="tags">
+        <span class="tag-chip">Astro</span>
+        <span class="tag-chip">JavaScript</span>
+        <span class="tag-chip">Tilopay</span>
+        <span class="tag-chip">Cloudflare Pages</span>
+        <span class="tag-chip">Pages Functions</span>
+        <span class="tag-chip">D1</span>
+        <span class="tag-chip">Gemini API</span>
+        <span class="tag-chip">Figma</span>
+        <span class="tag-chip">Branding</span>
+      </div>
+      <div class="actions">
+        <a class="btn btn-solid" href="https://sikua-tours-demo.pages.dev" target="_blank" rel="noopener">Ver demo en vivo ↗</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="slide intro">
+      <div class="hero-image" style="background:var(--img-bg);border-radius:12px;height:auto;aspect-ratio:1440/900;overflow:hidden;"><img src="img/gallery/sk/sk-home.webp" alt="Página de inicio de Sikua Tours: slider con la rana roja y el título Naturaleza, Tradición y Aventura" style="width:100%;height:100%;object-fit:cover;display:block;object-position:center 30%;" width="1440" height="900"></div>
+
+      <div class="head">
+        <span class="eyebrow">CASE STUDY · MARCA + PLATAFORMA DE VENTA</span>
+        <h1 class="title">Sikua Tours</h1>
+        <p class="tagline">Turismo cultural Cabécar-Bribri en Sepecue, Talamanca, contado por su propia gente.</p>
+        <p class="lead">Empresa familiar Cabécar-Bribri que abre al turismo Sepecue, un pueblo aislado en las montañas de Talamanca. Hice la marca, armé la operación del tour y diseñé y programé el sitio de reservas y el panel interno.</p>
+
+        <dl class="glance">
+          <div><dt>Rol</dt><dd>Marca, operación, UX/UI y desarrollo</dd></div>
+          <div><dt>Alcance</dt><dd>Identidad, redes, señalética, sitio, pagos y admin</dd></div>
+          <div><dt>Estado</dt><dd>Demo en revisión</dd></div>
+          <div><dt>Mercado</dt><dd>Turistas nacionales e internacionales · Talamanca, Costa Rica</dd></div>
+          <div><dt>Herramientas</dt><dd>Figma, Astro, Cloudflare Pages + D1, Gemini, Blender</dd></div>
+          <div><dt>Resultado</dt><dd>Lighthouse: 100 de accesibilidad en celular y escritorio. 28 MB → 3,5 MB de descarga en celular</dd></div>
+        </dl>
+      </div>
+      </div>
+
+      <div class="slide"><section class="section" id="problema">
+        <span class="num">01</span>
+        <h2>El problema</h2>
+        <p>Sepecue tiene cultura, comida, plantas medicinales y ríos, pero queda lejos de las rutas del Caribe y nadie de afuera sabía que existía. El reto: ordenar lo que la comunidad ya sabía hacer, convertirlo en un tour que se pueda comprar con confianza y que deje trabajo en el pueblo.</p>
+        <div class="two-col">
+          <div class="pain"><h3><svg class="ic" aria-hidden="true"><use href="#ic-user"/></svg>Viajero</h3><p>No sabía que existía. Solo encontraba tours de medio día por intermediarios o Facebooks abandonados, sin precio ni forma de reservar.</p></div>
+          <div class="pain"><h3><svg class="ic" aria-hidden="true"><use href="#ic-users"/></svg>Comunidad</h3><p>Guías, boteros, cocineras y artesanas con saber ancestral, sin canal propio ni empleo estable en turismo.</p></div>
+        </div>
+        <blockquote class="sk-quote">
+          <p>“Sikua Tours nace con la misión de dar visibilidad a nuestra gente y nuestra cultura, y generar puestos de trabajo en el sector turístico en Sepecue, un pueblo de difícil acceso y alejado de la civilización, pero que esconde un tesoro intangible en lo más profundo de sus montañas y su gente.”</p>
+          <cite>Misión de Sikua Tours</cite>
+        </blockquote>
+
+        <h3 class="sub-h">Lo que ya se vendía</h3>
+        <p>Revisé los tours de cultura Bribri que se venden en línea (Expedia, Travelocity, Civitatis, Airbnb y un portal de tours).</p>
+        <div class="stats stats-3">
+          <div class="stat"><b>8</b><span>Tours parecidos, casi todos por intermediarios</span></div>
+          <div class="stat"><b>4–5,5 h</b><span>Medio día, saliendo de Bribri o Puerto Viejo</span></div>
+          <div class="stat"><b>$68–236</b><span>Por adulto. Sikua queda al medio: ≈ US$127 y US$152</span></div>
+        </div>
+        <div class="panels" style="margin-top:12px;">
+          <div class="panel-card"><h3><svg class="ic" aria-hidden="true"><use href="#ic-compass"/></svg>Ir más adentro</h3><p>Ninguno llega a Sepecue. La distancia es el valor, así que el sitio la muestra primero (A).</p></div>
+          <div class="panel-card"><h3><svg class="ic" aria-hidden="true"><use href="#ic-home"/></svg>Venta directa</h3><p>En las plataformas no sabes quién te guía. Aquí vende la familia, con su gente y sus fotos (B).</p></div>
+          <div class="panel-card"><h3><svg class="ic" aria-hidden="true"><use href="#ic-tag"/></svg>Precio a la vista</h3><p>La competencia no siempre dice qué incluye. Aquí cada tour muestra precio con IVA, en ₡ y US$, y qué incluye (C).</p></div>
+        </div>
+      </section>
+      </div>
+
+      <div class="slide"><section class="section" id="solucion">
+        <span class="num">02</span>
+        <h2>La solución</h2>
+        <p>Un sitio para descubrir y reservar los tours desde el celular, y un panel interno para cotizar, cobrar y coordinar al equipo. La reserva se cierra por WhatsApp y el pago llega después, con un link seguro.</p>
+        <div class="panels">
+          <div class="panel-card"><h3><svg class="ic" aria-hidden="true"><use href="#ic-user"/></svg>Viajero</h3><p>Elige tour, ve precio, horario y qué incluye, reserva por WhatsApp y paga con tarjeta (Tilopay), PayPal o SINPE Móvil.</p></div>
+          <div class="panel-card"><h3><svg class="ic" aria-hidden="true"><use href="#ic-sliders"/></svg>Administración</h3><p>Las solicitudes llegan solas al panel. Ahí se cotiza, se confirma, se registra el pago y se avisa al equipo.</p></div>
+          <div class="panel-card"><h3><svg class="ic" aria-hidden="true"><use href="#ic-users"/></svg>Comunidad</h3><p>Cada tour contrata guías, botero, transporte y cocina del pueblo. La tienda vende artesanías Bribri con envío a todo el país.</p></div>
+        </div>
+        <div class="sk-extra">
+          <span class="sk-extra__tag">Extra</span>
+          <p><b>Travel Planning.</b> Itinerarios a medida pagados, para Costa Rica, Panamá, Guatemala y Chile. Complemento, no el centro del negocio.</p>
+        </div>
+      </section>
+
+      <div class="panel-scrolls">
+        <div class="panel-scroll-group">
+          <div class="panel-scroll-label"><span class="ptitle">Sitio</span><span class="pcount">Inicio · Tour · Reseñas · Pedido · Tienda · Travel Planning — scroll lateral, clic para ampliar</span></div>
+          <div class="panel-scroll-track zoomable">
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/sk/sk-home.webp" alt="Inicio: slider con fotos reales del territorio y botón al tour" loading="lazy" width="1440" height="900"></div>
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/sk/sk-tour.webp" alt="Ficha del Tour Esencial Bribri con precio, detalles y reserva" loading="lazy" width="1440" height="900"></div>
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/sk/sk-resenas.webp" alt="Reseñas de visitantes, con nombre, país y tour" loading="lazy" width="1440" height="900"></div>
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/sk/sk-carrito.webp" alt="Pedido de Travel Planning: datos del viajero, resumen y forma de pago (tarjeta, PayPal o SINPE Móvil)" loading="lazy" width="1440" height="900"></div>
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/sk/sk-tienda.webp" alt="Tienda de artesanías Bribri con cartera y canasto tejidos a mano" loading="lazy" width="1440" height="900"></div>
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/sk/sk-travelplanning.webp" alt="Travel Planning: destinos en Costa Rica y otros países, viajeros, duración y presupuesto" loading="lazy" width="1440" height="900"></div>
+          </div>
+        </div>
+      </div>
+
+      </div>
+
+      <div class="slide"><section class="section" id="proceso">
+        <span class="num">03</span>
+        <h2>Decisiones de diseño</h2>
+        <div class="decision">
+          <span class="d-n">A</span>
+          <div>
+            <h3>Mostrar el territorio para llamar la atención</h3>
+            <p>Una intro en video baja del planeta a la selva de Talamanca y termina en un rancho Bribri. Antes de leer, ya sabes dónde vas a estar. Sale solo en la primera visita y se puede omitir.</p>
+          </div>
+        </div>
+        <div class="decision">
+          <span class="d-n">B</span>
+          <div>
+            <h3>Mostrar lo que hay</h3>
+            <p>Fotos de los tours y de la gente de Sepecue, sin banco de imágenes. Las reseñas del demo son de muestra (algunas reales) y se cambian por las de visitantes al lanzar. Frente a Facebooks abandonados, la confianza viene de mostrar lo verdadero.</p>
+          </div>
+        </div>
+        <div class="decision">
+          <span class="d-n">C</span>
+          <div>
+            <h3>Reservar fácil, con una persona al otro lado</h3>
+            <p>Cada ficha muestra precio, horario, qué incluye y punto de encuentro. “Reservar” abre WhatsApp con el tour, el grupo y el precio ya escritos, y deja la solicitud en el panel. Un grupo con fecha y transporte se conversa antes de cobrarse: se revisa a mano y el link de pago llega después. Mínimo 6 personas.</p>
+          </div>
+        </div>
+        <div class="decision">
+          <span class="d-n">D</span>
+          <div>
+            <h3>En los itinerarios, IA para el borrador y una persona para la versión final</h3>
+            <p>La IA arma el borrador solo con la base de conocimiento del negocio (actividades, alojamientos, transporte, tips). Se corrige en el panel antes de enviarlo: nada inventado le llega al cliente.</p>
+          </div>
+        </div>
+        <div class="decision">
+          <span class="d-n">E</span>
+          <div>
+            <h3>Pensado también para viajeros de afuera</h3>
+            <p>Español e inglés con un botón, sin recargar; sumar otro idioma es agregar una columna al diccionario. Precios en colones con IVA y su equivalente en dólares al cambio del día (Hacienda).</p>
+          </div>
+        </div>
+        <div class="image-row zoomable" style="padding-bottom:160px;">
+          <figure class="shot"><div class="frame"><img src="img/gallery/sk/sk-intro-4.webp" alt="Cuadro de la intro: la selva de Talamanca vista desde el aire, con un rancho iluminado" loading="lazy" width="1440" height="900"></div><figcaption><b>A.</b> Intro en video: del planeta a la selva de Talamanca.</figcaption></figure>
+          <figure class="shot"><div class="frame"><img src="img/gallery/sk/sk-resenas.webp" alt="Reseñas con nombre, país y tour" loading="lazy" width="1440" height="900"></div><figcaption><b>B.</b> Fotos reales y reseñas con país y tour.</figcaption></figure>
+          <figure class="shot"><div class="frame"><img src="img/gallery/sk/sk-tour.webp" alt="Ficha del tour con precio, detalles y reserva" loading="lazy" width="1440" height="900"></div><figcaption><b>C.</b> Precio claro y reserva por WhatsApp.</figcaption></figure>
+        </div>
+      </section>
+      </div>
+
+      <div class="slide">
+<section class="section" id="sistema">
+        <span class="num">04</span>
+        <h2>Design system</h2>
+        <p>Cada página primero en Figma, con componentes y auto-layout. Paleta, tipografía y radios son variables CSS, así Figma y el código no se separan. Con la migración a Astro esas variables quedaron en un solo archivo y los componentes repetidos — nav, barra de anuncios, formulario de reserva — pasaron a ser componentes de verdad, uno por pieza.</p>
+
+        <h3 class="ds-h">Color</h3>
+        <div class="ds-swatches"><div class="ds-swatch"><i style="background:#799a42"></i><b>--sk-green</b><span>#799A42</span><em>Iconos, bordes y rellenos · 3,22:1</em></div><div class="ds-swatch"><i style="background:#5d7632"></i><b>--sk-green-oscuro</b><span>#5D7632</span><em>Texto y fondo del encabezado · 5,12:1</em></div><div class="ds-swatch"><i style="background:#33401c"></i><b>--sk-green-dark</b><span>#33401C</span><em>Títulos y texto fuerte</em></div><div class="ds-swatch"><i style="background:#1c2410"></i><b>--sk-deep</b><span>#1C2410</span><em>Fondos oscuros y admin</em></div><div class="ds-swatch"><i style="background:#fbfae3;box-shadow:inset 0 0 0 1px #e3e6cf"></i><b>--sk-cream</b><span>#FBFAE3</span><em>Fondo base</em></div><div class="ds-swatch"><i style="background:#4770db"></i><b>--color-blue</b><span>#4770DB</span><em>Barra de anuncios</em></div><div class="ds-swatch"><i style="background:#3f63c4"></i><b>--color-blue-oscuro</b><span>#3F63C4</span><em>Texto sobre azul claro · 5,02:1</em></div><div class="ds-swatch"><i style="background:#545454"></i><b>--sk-text-muted</b><span>#545454</span><em>Texto secundario · 7,02:1</em></div></div>
+        <p class="ds-cap" style="margin-top:var(--space-lg);line-height:1.65;text-transform:none;letter-spacing:0;font-weight:400;font-size:13.5px !important;color:var(--ink) !important;max-width:74ch;">El verde de marca da 3,22:1 sobre blanco: alcanza para iconos, bordes y rellenos, pero no para texto, que en WCAG AA pide 4,5:1. En vez de cambiar la marca, la paleta se partió en dos: el verde original se queda en lo gráfico y una versión más oscura toma el texto, los enlaces y el fondo del encabezado. El azul siguió la misma lógica. A ojo son el mismo color; medidos, uno pasa y el otro no.</p>
+
+        <h3 class="ds-h">Tipografía · Archivo + Questrial</h3>
+        <div class="ds-types"><div class="ds-type"><div><b>Título</b><span>48 / 700 · Archivo</span></div><span style="font:700 40px/1.1 'Archivo',sans-serif;color:var(--navy)">Sikua Tours</span></div><div class="ds-type"><div><b>Sección (h2)</b><span>32 / 700 · Archivo</span></div><span style="font:700 26px/1.2 'Archivo',sans-serif;color:var(--navy)">Nuestros Tours</span></div><div class="ds-type"><div><b>Etiqueta</b><span>14 / 400 · caps · Questrial</span></div><span style="font:400 13px/1.4 'Questrial',sans-serif;color:var(--navy);letter-spacing:.24em;text-transform:uppercase">Artesanías Bribri</span></div><div class="ds-type"><div><b>Lead</b><span>18 / 400 · Questrial</span></div><span style="font:400 17px/1.55 'Questrial',sans-serif;color:var(--ink)">Todo empieza con una buena conversación.</span></div><div class="ds-type"><div><b>Cuerpo</b><span>16 / 400 · Questrial</span></div><span style="font:400 15px/1.55 'Questrial',sans-serif;color:var(--ink)">Cacao, plantas medicinales, río y comida local.</span></div><div class="ds-type"><div><b>Botón</b><span>15 / 400 · Archivo</span></div><span style="font:400 15px/1.4 'Archivo',sans-serif;color:var(--gray)">Reservar ahora →</span></div></div>
+
+        <h3 class="ds-h">Espaciado y forma</h3>
+        <div class="ds-two">
+          <div>
+            <p class="ds-cap">Escala de espaciado (px)</p>
+            <div class="ds-spaces"><div class="ds-space"><i style="width:8px"></i><span>8</span></div><div class="ds-space"><i style="width:12px"></i><span>12</span></div><div class="ds-space"><i style="width:16px"></i><span>16</span></div><div class="ds-space"><i style="width:24px"></i><span>24</span></div><div class="ds-space"><i style="width:32px"></i><span>32</span></div><div class="ds-space"><i style="width:56px"></i><span>56</span></div><div class="ds-space"><i style="width:80px"></i><span>80</span></div></div>
+          </div>
+          <div>
+            <p class="ds-cap">Radios</p>
+            <div class="ds-radii">
+              <div><i style="border-radius:8px"></i><span>8 · campos</span></div>
+              <div><i style="border-radius:16px"></i><span>16 · tarjetas</span></div>
+              <div><i style="border-radius:var(--radius-pill)"></i><span>pill · botones</span></div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="ds-h">Componentes</h3>
+        <p class="ds-cap">Botones reales del sitio</p>
+        <div class="ds-states">
+          <div><span class="btn-sk btn-sk-green">Reservar ahora →</span><em>.btn--green — principal</em></div>
+          <div><span class="btn-sk btn-sk-outline">Avisarme cuando lleguen →</span><em>.btn--outline — secundario</em></div>
+          <div><span class="btn-sk btn-sk-blue">Diseña mi viaje →</span><em>.btn--primary — azul</em></div>
+          <div><span class="btn-sk btn-sk-wa"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>Escribir por WhatsApp</span><em>.btn--whatsapp — contacto</em></div>
+        </div>
+        <p class="ds-cap" style="margin-top:22px;">Estados del botón principal</p>
+        <div class="ds-states sk-states">
+          <div><span class="btn-sk btn-sk-green">Reservar →</span><em>Reposo</em></div>
+          <div><span class="btn-sk btn-sk-green is-hover">Reservar →</span><em>Hover: el crema barre de izquierda a derecha</em></div>
+          <div><span class="btn-sk btn-sk-green is-press">Reservar →</span><em>Presionado: se aprieta, con doble anillo</em></div>
+          <div><span class="btn-sk btn-sk-green is-focus">Reservar →</span><em>Foco: contorno para teclado</em></div>
+          <div><button type="button" class="btn-sk btn-sk-green btn-sk-live">Pruébalo<span class="arr" aria-hidden="true">→</span></button><em>En vivo: pasa el cursor, haz clic o llega con Tab</em></div>
+        </div>
+
+        <h3 class="ds-h">Iconografía</h3>
+        <p class="ds-cap">Íconos de línea, sin emojis: verde sobre un círculo blanco con anillo, igual que en la ficha de cada tour</p>
+        <p class="ds-sub">Qué incluye el tour · 16 íconos</p>
+        <div class="ds-icons">
+          <div class="ds-icon-tile" title="Transporte desde/hasta Suretka"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8 2 4 5.5 4 10c0 6 8 12 8 12s8-6 8-12c0-4.5-4-8-8-8z"/><circle cx="12" cy="10" r="3"/></svg></div><span>Transporte</span></div>
+          <div class="ds-icon-tile" title="Paseo en bote por el río"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c3 3 9 3 12 0"/><path d="M5 15l-2-6h18l-2 6"/><path d="M10 9V5h4v4"/><path d="M2 20c3 2 7 2 10 0s7-2 10 0"/></svg></div><span>Bote</span></div>
+          <div class="ds-icon-tile" title="Visita la casa cónica talamanqueña"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2 19h20L12 3z"/><path d="M12 19v-6"/></svg></div><span>Casa cónica</span></div>
+          <div class="ds-icon-tile" title="Tour de árboles frutales"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4c-1.4 0-2.5.9-2.9 2.1C8 6 7 6.8 7 8.2c0 .5.1.9.3 1.3C6.5 10 6 10.9 6 12c0 1.7 1.3 3.1 3 3.1.3 0 .6 0 .8-.1.5.9 1.4 1.5 2.2 1.5s1.7-.6 2.2-1.5c.2.1.5.1.8.1 1.7 0 3-1.4 3-3.1 0-1.1-.5-2-1.3-2.5.2-.4.3-.8.3-1.3 0-1.4-1-2.2-2.1-2.1C15.5 4.9 14.4 4 13 4z"/><line x1="12" y1="15.5" x2="12" y2="22"/></svg></div><span>Árboles frutales</span></div>
+          <div class="ds-icon-tile" title="Tour de plantas medicinales"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21C6 21 4 14 8 9C12 4 19 4 19 4C19 4 19 11 15 15C11 19 6 21 6 21Z"/><path d="M6 20.8C7.5 17.8 11.25 12.55 11.25 12.55"/></svg></div><span>Plantas medicinales</span></div>
+          <div class="ds-icon-tile" title="Exhibición de objetos Bribri"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8l-1 6a3 3 0 01-6 0z"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="9" y1="16" x2="15" y2="16"/></svg></div><span>Objetos Bribri</span></div>
+          <div class="ds-icon-tile" title="Tour de cacao"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="2" y1="15" x2="22" y2="15"/><line x1="8" y1="5" x2="8" y2="19"/><line x1="16" y1="5" x2="16" y2="19"/></svg></div><span>Cacao</span></div>
+          <div class="ds-icon-tile" title="Degustación de frutas locales"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="15" rx="5" ry="6"/><path d="M12 9v-1"/><path d="M9 7c1-2 4-4 6-4"/><path d="M15 7c-1-2-4-4-6-4"/><path d="M12 3v4"/><path d="M9 12h6"/><path d="M10 9l4 0"/></svg></div><span>Frutas</span></div>
+          <div class="ds-icon-tile" title="Snack saludable"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a9 9 0 100 18A9 9 0 0012 2z"/><path d="M8 12s1 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg></div><span>Snack</span></div>
+          <div class="ds-icon-tile" title="Tiro con arco tradicional"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="15 8 19 12 15 16"/><line x1="3" y1="6" x2="3" y2="18"/></svg></div><span>Tiro con arco</span></div>
+          <div class="ds-icon-tile" title="Caminata por la montaña"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20L9 7l4 7 2-3 7 9H2z"/><path d="M9 7l-2 3h4z"/></svg></div><span>Caminata</span></div>
+          <div class="ds-icon-tile" title="Cruce del río en canasta"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="M8 6h8"/><path d="M7 6l-2 9h14l-2-9"/><path d="M9 6l-1 9"/><path d="M15 6l1 9"/><path d="M7 11h10"/></svg></div><span>Canasta</span></div>
+          <div class="ds-icon-tile" title="Almuerzo a la orilla del río"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 00-5 5v6c0 1.1.9 2 2 2h1"/><path d="M18 22v-4"/></svg></div><span>Almuerzo</span></div>
+          <div class="ds-icon-tile" title="Degustación de jugos locales"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12l-2 16H8L6 4z"/><path d="M6 9h12"/><path d="M15 4L9 14"/></svg></div><span>Jugos</span></div>
+          <div class="ds-icon-tile" title="Guía local trilingüe: Español, Inglés y Bribri"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div><span>Guía trilingüe</span></div>
+          <div class="ds-icon-tile" title="Seguro de responsabilidad civil incluido"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0112 2a8 8 0 018 8.2c0 7.3-8 11.8-8 11.8z"/><path d="M9 12l2 2 4-4"/></svg></div><span>Seguro</span></div>
+        </div>
+        <p class="ds-sub">Interfaz y panel</p>
+        <div class="ds-icons">
+          <div class="ds-icon-tile"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></div><span>Mapa</span></div>
+          <div class="ds-icon-tile"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><span>Fecha</span></div>
+          <div class="ds-icon-tile"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></div><span>Pago</span></div>
+          <div class="ds-icon-tile"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><span>Pedidos</span></div>
+          <div class="ds-icon-tile"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/></svg></div><span>Reservas</span></div>
+          <div class="ds-icon-tile"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg></div><span>IA</span></div>
+          <div class="ds-icon-tile"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2 2 3.8 4.5 4.5l1-1.2 2 .8-.5 1.7c-3.6.4-7.3-3.2-7-7l1.7-.4.7 2z"/></svg></div><span>WhatsApp</span></div>
+          <div class="ds-icon-tile"><div class="ds-icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div><span>Correo</span></div>
+        </div>
+      </section>
+      </div>
+
+      <div class="slide"><section class="section" id="diseno-grafico">
+        <span class="num">05</span>
+        <h2>Diseño gráfico</h2>
+        <p>Antes del sitio, la marca: un logo que funcione sobre cualquier fondo y piezas para redes y para el recorrido, con la misma paleta verde y crema.</p>
+
+        <h3 class="ds-h">Logo y variaciones</h3>
+        <p class="ds-cap">Horizontal y sello, en color, grises y blanco y negro.</p>
+        <div class="dg-logos">
+          <div class="dg-logo"><div class="dg-tile" style="background:#799a42;border-color:#799a42;"><img src="img/gallery/sk/dg/logo-h-original.webp" alt="Logo horizontal de Sikua Tours a color sobre verde claro" loading="lazy" width="1200" height="189"></div><em><b>Original.</b> A color, sobre el verde de la marca.</em></div>
+          <div class="dg-logo"><div class="dg-tile" style="background:#8f8f8f;border-color:#8f8f8f;"><img src="img/gallery/sk/dg/logo-h-gris.webp" alt="Logo horizontal de Sikua Tours en grises sobre gris" loading="lazy" width="1200" height="189"></div><em><b>Grises.</b> Sobre el mismo gris del logo.</em></div>
+          <div class="dg-logo"><div class="dg-tile" style="background:#1c1c1c;border-color:#1c1c1c;"><img src="img/gallery/sk/dg/logo-h-bn.webp" alt="Logo horizontal de Sikua Tours en blanco y negro sobre negro" loading="lazy" width="1200" height="189"></div><em><b>Blanco y negro.</b> Sobre negro.</em></div>
+          <div class="dg-logo"><div class="dg-tile" style="background:#799a42;border-color:#799a42;"><img src="img/gallery/sk/dg/logo-c-original.webp" alt="Logo circular de Sikua Tours a color sobre verde claro" style="height:100%;width:auto;" loading="lazy" width="700" height="700"></div><em><b>Original.</b> Sello a color, sobre verde.</em></div>
+          <div class="dg-logo"><div class="dg-tile" style="background:#8f8f8f;border-color:#8f8f8f;"><img src="img/gallery/sk/dg/logo-c-gris.webp" alt="Logo circular de Sikua Tours en grises sobre gris" style="height:100%;width:auto;" loading="lazy" width="700" height="700"></div><em><b>Grises.</b> Sobre el mismo gris del logo.</em></div>
+          <div class="dg-logo"><div class="dg-tile" style="background:#ffffff;border-color:var(--line);"><img src="img/gallery/sk/dg/logo-c-bn.webp" alt="Logo circular de Sikua Tours en blanco y negro sobre blanco" style="height:100%;width:auto;" loading="lazy" width="700" height="700"></div><em><b>Blanco y negro.</b> Sobre blanco.</em></div>
+        </div>
+
+        <h3 class="ds-h">Botones de redes sociales</h3>
+        <p class="ds-cap">Portadas de las historias destacadas de Instagram.</p>
+        <div class="dg-hl zoomable">
+          <figure><img src="img/gallery/sk/dg/hl-info.webp" alt="Ícono de historia destacada: Information" loading="lazy" width="149" height="149"><figcaption>Information</figcaption></figure>
+          <figure><img src="img/gallery/sk/dg/hl-memories.webp" alt="Ícono de historia destacada: Memories" loading="lazy" width="149" height="149"><figcaption>Memories</figcaption></figure>
+          <figure><img src="img/gallery/sk/dg/hl-contacto.webp" alt="Ícono de historia destacada: Contact Us" loading="lazy" width="149" height="149"><figcaption>Contact Us</figcaption></figure>
+          <figure><img src="img/gallery/sk/dg/hl-nosotros.webp" alt="Ícono de historia destacada: About us" loading="lazy" width="149" height="149"><figcaption>About us</figcaption></figure>
+          <figure><img src="img/gallery/sk/dg/hl-resenas.webp" alt="Ícono de historia destacada: Reviews" loading="lazy" width="149" height="149"><figcaption>Reviews</figcaption></figure>
+        </div>
+
+        <h3 class="ds-h">Carrusel de Instagram</h3>
+        <p class="ds-cap">Diez láminas unidas por un borde en zigzag: al deslizar se leen como un solo afiche.</p>
+        <button type="button" class="dg-pano" data-full="img/gallery/sk/dg/carrusel-completo.webp" aria-label="Ver el carrusel completo en grande">
+          <img src="img/gallery/sk/dg/carrusel-completo-preview.webp" alt="Carrusel de Instagram de Sikua Tours: las diez láminas unidas en un solo afiche horizontal" loading="lazy" width="3200" height="400">
+          <span class="dg-pano-hint">Clic para ver en grande · desliza con el scroll</span>
+        </button>
+
+        <h3 class="ds-h">Flyer e infografías</h3>
+        <p class="ds-cap">Flyer para anuncios y dos infografías impresas para el recorrido: el Ùsulë y la cosmovisión bribri. Clic para ampliar.</p>
+        <div class="dg-flyer dg-flyer-3 zoomable">
+          <figure><img src="img/gallery/sk/dg/flyer-bribri.webp" alt="Flyer Bribri Experience de Sikua Tours con llamado a reservar" loading="lazy" width="1024" height="1536"><figcaption><b>Bribri Experience.</b> Flyer para anuncios.</figcaption></figure>
+          <figure><img src="img/gallery/sk/dg/infografia-1.webp" alt="Infografía Ùsulë: la casa cónica bribri, sus materiales y simbolismos" loading="lazy" width="1651" height="2363"><figcaption><b>Ùsulë.</b> La casa cónica, pieza por pieza.</figcaption></figure>
+          <figure><img src="img/gallery/sk/dg/infografia-2.webp" alt="Infografía de la cosmovisión bribri, del cénit al nadir" loading="lazy" width="1651" height="2363"><figcaption><b>Cosmovisión bribri.</b> Los niveles del universo.</figcaption></figure>
+        </div>
+        <h3 class="ds-h">Videos para redes</h3>
+        <p class="ds-cap">Shorts del canal de YouTube: plantas, frutos y cultura bribri contados por la familia. Clic para reproducir.</p>
+        <div class="yt-grid">
+          <figure><button type="button" class="yt-short" data-id="Jpc37Lps8Wg" aria-label="Reproducir video: Fruta de pan"><img src="https://i.ytimg.com/vi/Jpc37Lps8Wg/oar2.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/Jpc37Lps8Wg/hqdefault.jpg'" alt="" loading="lazy" width="405" height="720"><span class="yt-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></button><figcaption><b>Fruta de pan</b></figcaption></figure>
+          <figure><button type="button" class="yt-short" data-id="hOsZionV2ck" aria-label="Reproducir video: Insulina natural"><img src="https://i.ytimg.com/vi/hOsZionV2ck/oar2.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/hOsZionV2ck/hqdefault.jpg'" alt="" loading="lazy" width="405" height="720"><span class="yt-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></button><figcaption><b>Insulina natural</b></figcaption></figure>
+          <figure><button type="button" class="yt-short" data-id="BUDr_HbZNLQ" aria-label="Reproducir video: La jícara en la cultura bribri"><img src="https://i.ytimg.com/vi/BUDr_HbZNLQ/oar2.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/BUDr_HbZNLQ/hqdefault.jpg'" alt="" loading="lazy" width="405" height="720"><span class="yt-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></button><figcaption><b>La jícara en la cultura bribri</b></figcaption></figure>
+        </div>
+        <p class="yt-more"><a href="https://www.youtube.com/@SIKUATOURS-CR/shorts" target="_blank" rel="noopener">Ver el canal en YouTube ↗</a></p>
+      </section>
+      </div>
+      <div class="slide"><section class="section" id="admin">
+        <span class="num">06</span>
+        <h2>Panel de administración</h2>
+        <p>La herramienta diaria del negocio, protegida con clave. El equipo del tour usa WhatsApp, no correo ni apps nuevas, así que el panel les habla por ahí.</p>
+        <div class="panels">
+          <div class="panel-card"><h3><svg class="ic" aria-hidden="true"><use href="#ic-inbox"/></svg>Reservas que llegan solas</h3><p>El formulario del tour abre WhatsApp y además deja la solicitud en el panel, con grupo, WhatsApp y total ya calculado.</p></div>
+          <div class="panel-card"><h3><svg class="ic" aria-hidden="true"><use href="#ic-calc"/></svg>Cotizaciones</h3><p>Desde la reserva o a mano: niños 6–11 al 50 %, menores gratis, IVA y dólar del día. Se guardan, se editan y salen por WhatsApp, correo o PDF.</p></div>
+          <div class="panel-card"><h3><svg class="ic" aria-hidden="true"><use href="#ic-flow"/></svg>Estados por producto</h3><p>Tours: Sin confirmar → Confirmado → Realizado, en colones. Travel Planning tiene su propio flujo, en dólares.</p></div>
+          <div class="panel-card"><h3><svg class="ic" aria-hidden="true"><use href="#ic-clipboard"/></svg>Hoja del tour</h3><p>Hora, punto de encuentro, grupo, quién trabaja, tareas y cronograma. Sale de la plantilla del tour y se ajusta a mano.</p></div>
+          <div class="panel-card"><h3><svg class="ic" aria-hidden="true"><use href="#ic-chat"/></svg>Equipo por WhatsApp</h3><p>Cada persona recibe solo sus tareas y el cronograma. El panel marca a quién ya se le envió.</p></div>
+          <div class="panel-card"><h3><svg class="ic" aria-hidden="true"><use href="#ic-map"/></svg>Itinerarios <span class="sk-soon sk-soon--extra">Extra</span></h3><p>Travel Planning: borrador con IA, edición en el panel y link privado para el cliente.</p></div>
+        </div>
+      </section>
+
+      <div class="panel-scrolls">
+        <div class="panel-scroll-group">
+          <div class="panel-scroll-label"><span class="ptitle">Admin</span><span class="pcount">Resumen · Pedidos · Detalle · Cotizaciones · Cotizador · Cotización · Equipo · Hoja · Envío · Itinerarios · Editor · Base · Vista del cliente — clic para ampliar</span></div>
+          <div class="panel-scroll-track zoomable">
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/sk/sk-admin-resumen.webp" alt="Resumen del panel: pedidos nuevos, pendientes de pago, cobrado del mes, próximos viajes y ventas por producto" loading="lazy" width="1440" height="900"></div>
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/sk/sk-admin-pedidos.webp" alt="Lista de pedidos: tours en colones y Travel Planning en dólares, con estado de pago y del pedido" loading="lazy" width="1440" height="900"></div>
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/sk/sk-admin-pedido.webp" alt="Solicitud de tour sin confirmar: total en colones con su equivalente, grupo por edad y hoja del tour" loading="lazy" width="1440" height="900"></div>
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/sk/sk-admin-cotizaciones.webp" alt="Lista de cotizaciones guardadas con folio, cliente, viaje, total y estado, para editar o borrar" loading="lazy" width="1440" height="900"></div>
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/sk/sk-admin-cotizacion-editor.webp" alt="Cotizador: adultos, niños al 50 %, menores gratis y traslado, con IVA y dólar del día" loading="lazy" width="1440" height="900"></div>
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/sk/sk-admin-cotizacion.webp" alt="Cotización generada con el logo de Sikua Tours, lista para WhatsApp, correo o PDF" loading="lazy" width="1440" height="900"></div>
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/sk/sk-admin-equipo.webp" alt="Equipo del tour: cocinera, botero, transportista, asistente, guías y abuela del tour de cacao, cada uno con su WhatsApp y botón de editar" loading="lazy" width="1440" height="900"></div>
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/sk/sk-admin-hoja.webp" alt="Hoja del tour dentro de una reserva: hora de salida, punto de encuentro, grupo, requerimientos y equipo asignado" loading="lazy" width="1440" height="900"></div>
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/sk/sk-admin-envio.webp" alt="Cronograma del tour y envío a cada persona del equipo por WhatsApp, con la fecha de envío" loading="lazy" width="1440" height="900"></div>
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/sk/sk-admin-itinerarios.webp" alt="Lista de itinerarios creados con IA o a mano, con su estado" loading="lazy" width="1440" height="900"></div>
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/sk/sk-admin-editor.webp" alt="Editor de itinerario: portada, días, horarios y notas" loading="lazy" width="1440" height="900"></div>
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/sk/sk-admin-kb.webp" alt="Base de conocimiento con actividades por destino, categoría, precio y duración" loading="lazy" width="1440" height="900"></div>
+            <div class="panel-scroll-item shot-item"><img src="img/gallery/sk/sk-itinerario.webp" alt="Itinerario que ve el cliente: Caribe Sur y cultura Bribri, día por día" loading="lazy" width="1440" height="900"></div>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <div class="slide" style="min-height:0;"><section class="section" id="resultados">
+        <span class="num">07</span>
+        <h2>Resultados</h2>
+        <div class="stats stats-5">
+          <div class="stat"><b>3</b><span>Tours a la venta: Esencial, Experiencia Completa y Personalizado</span></div>
+          <div class="stat"><b>4.9</b><span>Promedio en 22 reseñas de muestra</span></div>
+          <div class="stat"><b>3</b><span>Formas de pago: tarjeta con link de Tilopay, PayPal y SINPE Móvil</span></div>
+          <div class="stat"><b>2</b><span>Idiomas: todo el sitio en español e inglés</span></div>
+          <div class="stat"><b>$0</b><span>Servidores propios: corre en el plan gratis de Cloudflare</span></div>
+        </div>
+        <h3 class="sub-h">Medido en el demo</h3>
+        <div class="stats">
+          <div class="stat"><b>87 %</b><span>Menos descarga en celular: 28 MB → 3,5 MB en las siete páginas con fotos</span></div>
+          <div class="stat"><b>100</b><span>Accesibilidad en Lighthouse, en celular y en escritorio. Era 95 antes de corregir el contraste</span></div>
+          <div class="stat"><b>92</b><span>Rendimiento en celular con 4G lento. Entre 95 y 100 en escritorio, según la medición, y cero saltos de diseño (CLS 0) en ambos</span></div>
+          <div class="stat"><b>2 clics</b><span>De la portada a WhatsApp con la reserva ya escrita</span></div>
+        </div>
+        <p style="font-size:13px;color:var(--gray);margin-top:12px;">PageSpeed Insights sobre el demo publicado, 20 dic 2026: en celular 92 de rendimiento y 100 de accesibilidad; en escritorio 100 y 100 (el rendimiento en escritorio dio 95 en otra medición); buenas prácticas 100 en ambos. El SEO queda en 61 porque el demo se oculta a los buscadores a propósito. El peso lo medí aparte, sobre el build, simulando un celular de 390 px de ancho. Ventas y conversión, al lanzar en sikuatours.com.</p>
+      </section>
+      </div>
+
+      <div class="slide"><section class="section" id="rol">
+        <span class="num">08</span>
+        <h2>Mi rol</h2>
+        <p>De la marca a la operación, y de la operación al código.</p>
+
+        <h3 class="sub-h">Marca y operación</h3>
+        <div class="stack-grid">
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-pen"/></svg>Marca y logo</b><span>Logo, paleta y tipografías, iguales en redes, impresos y sitio.</span></div>
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-share"/></svg>Redes sociales</b><span>TikTok, Facebook e Instagram, con foto y video propios.</span></div>
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-image"/></svg>Infografías y carteles</b><span>Piezas para redes y carteles impresos del recorrido.</span></div>
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-route"/></svg>La ruta</b><span>Cacao, plantas medicinales, río, cruce en canasta y comida local, con tiempos.</span></div>
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-users"/></svg>El equipo</b><span>Guías, botero, transporte, cocina y producción, de la comunidad.</span></div>
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-flag"/></svg>Puesta en marcha</b><span>Precios, costos, punto de encuentro en Suretka y agencias.</span></div>
+        </div>
+
+        <h3 class="sub-h" style="margin-top:30px;">Sitio web: diseño y desarrollo</h3>
+        <p>Figma con auto-layout, después código a mano. El sitio nació en HTML plano y lo migré a Astro: el framework arma las páginas al compilar y no manda nada de sí mismo al navegador, así que el visitante sigue recibiendo solo mi CSS y mi JavaScript. Lo que más trabajo tuvo:</p>
+        <div class="stack-grid">
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-menu"/></svg>Navegación</b><span>Menú de Tours desplegable, idioma y accesibilidad siempre a mano; hamburguesa en celular.</span></div>
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-drop"/></svg>Degradados, no colores planos</b><span>Fondos de crema a verde y velos sobre las fotos para leer sin tapar la imagen.</span></div>
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-cursor"/></svg>Botones con intención</b><span>Hover, presionado y foco de teclado distintos y visibles.</span></div>
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-layers"/></svg>Parallax</b><span>En dos secciones; se apaga si el sistema pide menos movimiento.</span></div>
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-move"/></svg>Scroll y movimiento</b><span>Intro omitible, slider con swipe y carrusel de reseñas.</span></div>
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-image"/></svg>Galería</b><span>Coverflow de 36 fotos reales, navegable con teclado.</span></div>
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-pin"/></svg>Mapas de Google</b><span>Mapa en Ubicación y link al parqueo de Suretka en cada tour.</span></div>
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-star"/></svg>Reseñas</b><span>22 de muestra, con país y tour, en su idioma original.</span></div>
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-globe"/></svg>Idioma</b><span>~930 frases ES/EN, incluidos los textos que arma el JavaScript.</span></div>
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-a11y"/></svg>Accesibilidad</b><span>Widget propio con perfiles (visión, TDAH, dislexia…) y ajustes de texto, contraste y movimiento. Debajo, la paleta corregida para que el texto pase AA sin depender del widget.</span></div>
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-palette"/></svg>Colores</b><span>Verde de marca para lo gráfico y un verde más oscuro para el texto, crema de base, azul solo para anuncios y Travel Planning.</span></div>
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-gauge"/></svg>Rendimiento</b><span>AVIF servido en el ancho que toca, video a 720p, sin librerías pesadas y solo los pesos de fuente que se usan: 28 MB → 3,5 MB en celular.</span></div>
+        </div>
+        <div class="image-row zoomable" style="margin-top:22px;">
+          <figure class="shot"><div class="frame"><img src="img/gallery/sk/sk-parallax.webp" alt="Sección con parallax sobre el río: Turismo indígena Bribri en Talamanca" loading="lazy" width="1440" height="900"></div><figcaption>Parallax sobre el río.</figcaption></figure>
+          <figure class="shot"><div class="frame"><img src="img/gallery/sk/sk-galeria.webp" alt="Galería en coverflow con fotos reales" loading="lazy" width="1440" height="900"></div><figcaption>Galería en coverflow.</figcaption></figure>
+          <figure class="shot"><div class="frame"><img src="img/gallery/sk/sk-a11y.webp" alt="Widget de accesibilidad abierto con sus perfiles" loading="lazy" width="1440" height="900"></div><figcaption>Widget de accesibilidad.</figcaption></figure>
+        </div>
+      </section>
+      </div>
+
+      <div class="slide"><section class="section" id="arquitectura">
+        <span class="num">09</span>
+        <h2>Arquitectura del sitio</h2>
+        <p>Cómo llega el visitante a un tour, cómo reserva y qué pasa después en el panel. Detrás: 13 páginas públicas, 2 privadas y un backend sin servidor propio.</p>
+
+        <h3 class="sub-h">Mapa del sitio y flujo de compra</h3>
+        <div style="background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 16px 14px;margin-top:10px;"><svg viewBox="0 0 720 1862" role="img" aria-label="Mapa del sitio de Sikua Tours: entradas, caminos a los tours, decisiones del visitante, reserva por WhatsApp, revisión, link de pago y lo que pasa después en el panel" style="width:100%;height:auto;display:block;"><defs><marker id="ska" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a9b78a"/></marker></defs><rect x="10" y="4" width="700" height="88" rx="10" fill="#fff" stroke="#e3e6cf"/><text x="24" y="22" text-anchor="start" font-family="Archivo,sans-serif" font-weight="700" font-size="9.5" fill="#33401c" letter-spacing="1">SIMBOLOGÍA</text><g transform="translate(0,0)"><ellipse cx="38" cy="46" rx="14" ry="8" fill="#33401c"/><text x="56" y="50" text-anchor="start" font-family="Questrial,sans-serif" font-size="9" fill="#22281a">Inicio / fin</text></g><g transform="translate(0,0)"><rect x="114" y="38" width="28" height="16" rx="4" fill="#fff" stroke="#799a42" stroke-width="1.3"/><text x="146" y="50" text-anchor="start" font-family="Questrial,sans-serif" font-size="9" fill="#22281a">Pantalla</text></g><g transform="translate(0,0)"><rect x="198" y="38" width="28" height="16" rx="4" fill="#f1f3e2" stroke="#c5cfa8"/><text x="230" y="50" text-anchor="start" font-family="Questrial,sans-serif" font-size="9" fill="#22281a">Sección</text></g><g transform="translate(0,0)"><polygon points="292,36 306,46 292,56 278,46" fill="#f1f3e2" stroke="#799a42" stroke-width="1.3"/><text x="310" y="50" text-anchor="start" font-family="Questrial,sans-serif" font-size="9" fill="#22281a">Decisión</text></g><g transform="translate(0,0)"><rect x="362" y="38" width="28" height="16" rx="4" fill="#f7f8ec" stroke="#799a42" stroke-dasharray="3 2"/><text x="394" y="50" text-anchor="start" font-family="Questrial,sans-serif" font-size="9" fill="#22281a">Varios caminos</text></g><g transform="translate(0,26)"><rect x="24" y="38" width="28" height="16" rx="4" fill="#fff" stroke="#6b7260" stroke-width="1.1"/><text x="56" y="50" text-anchor="start" font-family="Questrial,sans-serif" font-size="9" fill="#22281a">Fuera del sitio</text></g><g transform="translate(0,26)"><rect x="130" y="38" width="28" height="16" rx="4" fill="#1c2410"/><text x="162" y="50" text-anchor="start" font-family="Questrial,sans-serif" font-size="9" fill="#22281a">Privado</text></g><g transform="translate(0,26)"><rect x="210" y="38" width="28" height="16" rx="4" fill="#fff" stroke="#4770db" stroke-width="1.3"/><text x="242" y="50" text-anchor="start" font-family="Questrial,sans-serif" font-size="9" fill="#22281a">Extra</text></g><g transform="translate(0,26)"><rect x="278" y="38" width="28" height="16" rx="4" fill="#fff" stroke="#33401c" stroke-dasharray="3 2"/><text x="310" y="50" text-anchor="start" font-family="Questrial,sans-serif" font-size="9" fill="#22281a">Próximo</text></g><g transform="translate(0,26)"><ellipse cx="360" cy="100" rx="78" ry="16" fill="#33401c"/><text x="360" y="104" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11" fill="#fff">Visita</text><path d="M360 116 V132" stroke="#a9b78a" stroke-width="1.4" fill="none"/><path d="M120 132 H600" stroke="#a9b78a" stroke-width="1.4" fill="none"/><path d="M120 132 V150" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><path d="M360 132 V150" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><path d="M600 132 V150" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><rect x="20" y="150" width="200" height="46" rx="8" fill="#fff" stroke="#6b7260" stroke-width="1.1"/><text x="120.0" y="170.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Redes sociales</text><text x="120.0" y="184.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">TikTok · Instagram · Facebook</text><rect x="260" y="150" width="200" height="46" rx="8" fill="#fff" stroke="#799a42" stroke-width="1.3"/><text x="360.0" y="170.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Inicio</text><text x="360.0" y="184.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">index.html</text><rect x="500" y="150" width="200" height="46" rx="8" fill="#fff" stroke="#6b7260" stroke-width="1.1"/><text x="600.0" y="170.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Google o enlace directo</text><text x="600.0" y="184.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">reseñas · mapas · agencias</text><path d="M360 196 V214" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><polygon points="360,216.0 450.0,244 360,272.0 270.0,244" fill="#f1f3e2" stroke="#799a42" stroke-width="1.3"/><text x="360" y="248" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11" fill="#22281a">¿Primera visita?</text><path d="M270 244 H130 V276" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><rect x="192.0" y="238" width="28" height="14" rx="7" fill="#fff"/><text x="206" y="248" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="9.5" fill="#799a42">Sí</text><path d="M450 244 H590 V276" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><rect x="500.0" y="238" width="28" height="14" rx="7" fill="#fff"/><text x="514" y="248" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="9.5" fill="#799a42">No</text><rect x="40" y="276" width="180" height="44" rx="8" fill="#f1f3e2" stroke="#c5cfa8" stroke-width="1"/><text x="130.0" y="295.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Intro en video</text><text x="130.0" y="309.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">del planeta a Talamanca · omitible</text><rect x="500" y="276" width="180" height="44" rx="8" fill="#f1f3e2" stroke="#c5cfa8" stroke-width="1"/><text x="590.0" y="295.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Slider de fotos</text><text x="590.0" y="309.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">autoplay · flechas · swipe</text><path d="M220 298 H500" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><text x="360" y="292" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9" fill="#6b7260">al terminar u omitir</text><path d="M590 320 V340" stroke="#a9b78a" stroke-width="1.4" fill="none"/><path d="M360 340 H590" stroke="#a9b78a" stroke-width="1.4" fill="none"/><path d="M360 340 V352" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><rect x="160" y="352" width="400" height="44" rx="8" fill="#f1f3e2" stroke="#c5cfa8" stroke-width="1"/><text x="360.0" y="371.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Inicio: secciones</text><text x="360.0" y="385.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">reseñas 4.9 · Nuestros Tours · parallax · galería · cómo llegar</text><path d="M360 396 V416" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><rect x="20" y="416" width="680" height="174" rx="12" fill="#f7f8ec" stroke="#799a42" stroke-width="1.2" stroke-dasharray="5 4"/><text x="360.0" y="435" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="10.5" fill="#799a42" letter-spacing="1">SEIS CAMINOS A LOS TOURS · CUALQUIERA SIRVE</text><rect x="40" y="446" width="200" height="50" rx="8" fill="#fff" stroke="#799a42" stroke-width="1.3"/><text x="140.0" y="468.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Botón del slider</text><text x="140.0" y="482.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">“Ver tours” en cada foto</text><rect x="260" y="446" width="200" height="50" rx="8" fill="#fff" stroke="#799a42" stroke-width="1.3"/><text x="360.0" y="468.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Tarjetas Nuestros Tours</text><text x="360.0" y="482.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">Esencial · Completa · Personalizado</text><rect x="480" y="446" width="200" height="50" rx="8" fill="#fff" stroke="#799a42" stroke-width="1.3"/><text x="580.0" y="468.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Menú Tours ▾</text><text x="580.0" y="482.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">siempre a la vista en el nav</text><rect x="40" y="514" width="200" height="50" rx="8" fill="#fff" stroke="#799a42" stroke-width="1.3"/><text x="140.0" y="536.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Barra de anuncios</text><text x="140.0" y="550.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">“Reserva aquí tu experiencia”</text><rect x="260" y="514" width="200" height="50" rx="8" fill="#fff" stroke="#799a42" stroke-width="1.3"/><text x="360.0" y="536.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Llamado a reservar</text><text x="360.0" y="550.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">al final del inicio</text><rect x="480" y="514" width="200" height="50" rx="8" fill="#fff" stroke="#799a42" stroke-width="1.3"/><text x="580.0" y="536.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Footer · Explora</text><text x="580.0" y="550.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">en todas las páginas</text><text x="360" y="582" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9" fill="#6b7260">todas llevan a la ficha del tour elegido</text><path d="M20 173 H8 V852 H40" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><path d="M700 173 H712 V852 H680" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><g transform="rotate(-90 22 300)"><text x="22" y="300" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9" fill="#6b7260">directo a la ficha del tour</text></g><path d="M360 590 V612" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><polygon points="360,614.0 445.0,642 360,670.0 275.0,642" fill="#f1f3e2" stroke="#799a42" stroke-width="1.3"/><text x="360" y="646" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11" fill="#22281a">¿Tiene dudas?</text><path d="M445 642 H500" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><rect x="458.0" y="636" width="28" height="14" rx="7" fill="#fff"/><text x="472" y="646" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="9.5" fill="#799a42">Sí</text><rect x="500" y="600" width="200" height="150" rx="12" fill="#f7f8ec" stroke="#33401c" stroke-width="1.2" stroke-dasharray="5 4"/><text x="600.0" y="619" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="10.5" fill="#33401c" letter-spacing="1">GENERAN CONFIANZA</text><rect x="512" y="626" width="176" height="34" rx="8" fill="#f1f3e2" stroke="#c5cfa8" stroke-width="1"/><text x="600.0" y="640.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Sobre Nosotros</text><text x="600.0" y="654.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">misión · compromiso</text><rect x="512" y="666" width="176" height="34" rx="8" fill="#f1f3e2" stroke="#c5cfa8" stroke-width="1"/><text x="600.0" y="680.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Galería · Ubicación</text><text x="600.0" y="694.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">36 fotos · mapa de Google</text><rect x="512" y="706" width="176" height="34" rx="8" fill="#f1f3e2" stroke="#c5cfa8" stroke-width="1"/><text x="600.0" y="720.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Contacto · Políticas</text><text x="600.0" y="734.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">12 FAQ · WhatsApp · reembolso</text><path d="M600 746 V764 H366" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><path d="M360 670 V780" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><rect x="320.0" y="690" width="28" height="14" rx="7" fill="#fff"/><text x="334" y="700" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="9.5" fill="#799a42">No</text><g transform="translate(0,80)"><polygon points="360,700.0 435.0,722 360,744.0 285.0,722" fill="#f1f3e2" stroke="#799a42" stroke-width="1.3"/><text x="360" y="726" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11" fill="#22281a">¿Qué tour?</text><path d="M285 722 H130 V752" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><path d="M360 744 V752" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><path d="M435 722 H590 V752" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><rect x="40" y="752" width="180" height="40" rx="8" fill="#fff" stroke="#799a42" stroke-width="1.3"/><text x="130.0" y="769.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Tour Esencial</text><text x="130.0" y="783.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">6.5 h · desde ₡56,500</text><rect x="270" y="752" width="180" height="40" rx="8" fill="#fff" stroke="#799a42" stroke-width="1.3"/><text x="360.0" y="769.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Experiencia Completa</text><text x="360.0" y="783.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">9.5 h · día completo</text><rect x="500" y="752" width="180" height="40" rx="8" fill="#fff" stroke="#799a42" stroke-width="1.3"/><text x="590.0" y="769.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Tour Personalizado</text><text x="590.0" y="783.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">grupos privados y familias</text><path d="M130 792 V812" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><path d="M360 792 V800 H300 V812" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><rect x="20" y="812" width="440" height="146" rx="12" fill="#fff" stroke="#799a42" stroke-width="1.3"/><text x="240" y="832" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="12" fill="#22281a">Ficha del tour</text><rect x="36" y="844" width="196" height="44" rx="8" fill="#f1f3e2" stroke="#c5cfa8" stroke-width="1"/><text x="134.0" y="863.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Galería y detalles</text><text x="134.0" y="877.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">duración · horario · idiomas</text><rect x="244" y="844" width="196" height="44" rx="8" fill="#f1f3e2" stroke="#c5cfa8" stroke-width="1"/><text x="342.0" y="863.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Qué incluye y qué no</text><text x="342.0" y="877.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">tubing opcional</text><rect x="36" y="896" width="196" height="44" rx="8" fill="#f1f3e2" stroke="#c5cfa8" stroke-width="1"/><text x="134.0" y="915.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Punto de encuentro</text><text x="134.0" y="929.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">Suretka · mapa de Google</text><rect x="244" y="896" width="196" height="44" rx="8" fill="#f1f3e2" stroke="#c5cfa8" stroke-width="1"/><text x="342.0" y="915.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Reseñas</text><text x="342.0" y="929.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">de muestra, en su idioma</text><path d="M590 792 V812" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><rect x="500" y="812" width="180" height="40" rx="8" fill="#fff" stroke="#799a42" stroke-width="1.3"/><text x="590.0" y="829.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Elige actividades</text><text x="590.0" y="843.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">9 opciones: cacao, bote, tubing…</text><path d="M590 852 V870" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><rect x="500" y="870" width="180" height="40" rx="8" fill="#fff" stroke="#799a42" stroke-width="1.3"/><text x="590.0" y="887.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Formulario de solicitud</text><text x="590.0" y="901.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">fecha · grupo · WhatsApp</text><path d="M590 910 V932" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><ellipse cx="590" cy="948" rx="70" ry="16" fill="#799a42"/><text x="590" y="952" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11" fill="#fff">Solicitud enviada</text><path d="M240 958 V978" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><rect x="130" y="978" width="220" height="46" rx="8" fill="#fff" stroke="#799a42" stroke-width="1.3"/><text x="240.0" y="998.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Reservar</text><text x="240.0" y="1012.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">“Reservar ahora” o con pago inicial</text><path d="M240 1024 V1044" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><rect x="130" y="1044" width="220" height="46" rx="8" fill="#fff" stroke="#6b7260" stroke-width="1.1"/><text x="240.0" y="1064.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">WhatsApp</text><text x="240.0" y="1078.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">mensaje ya escrito: tour y precio</text><path d="M240 1090 V1110" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><rect x="130" y="1110" width="220" height="46" rx="8" fill="#1c2410"/><text x="240.0" y="1130.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#fbfae3">Reviso reserva o pedido</text><text x="240.0" y="1144.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#b9c29e">cupo · fecha · transporte</text><path d="M240 1156 V1176" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><rect x="130" y="1176" width="220" height="46" rx="8" fill="#fff" stroke="#6b7260" stroke-width="1.1"/><text x="240.0" y="1196.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Link de pago</text><text x="240.0" y="1210.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">te lo envío por WhatsApp o correo</text><path d="M240 1222 V1240" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><rect x="480" y="990" width="220" height="132" rx="12" fill="#f7f8ec" stroke="#799a42" stroke-width="1.2" stroke-dasharray="5 4"/><text x="590.0" y="1009" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="10.5" fill="#799a42" letter-spacing="1">OTRAS COMPRAS</text><rect x="496" y="1016" width="188" height="40" rx="8" fill="#fff" stroke="#799a42" stroke-width="1.3"/><text x="590.0" y="1033.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Tienda</text><text x="590.0" y="1047.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">artesanías Bribri · carrito demo</text><rect x="496" y="1066" width="188" height="44" rx="8" fill="#fff" stroke="#4770db" stroke-width="1.3"/><text x="590.0" y="1085.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Travel Planning</text><text x="590.0" y="1099.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">itinerario a medida · CR y otros países</text><path d="M496 1036 H470 V1067 H350" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><path d="M590 1110 V1146" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><rect x="496" y="1146" width="188" height="40" rx="8" fill="#fff" stroke="#4770db" stroke-width="1.3"/><text x="590.0" y="1163.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Confirma tu itinerario</text><text x="590.0" y="1177.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">datos · resumen · forma de pago</text><path d="M590 1186 V1204" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><ellipse cx="590" cy="1220" rx="70" ry="16" fill="#799a42"/><text x="590" y="1224" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11" fill="#fff">Pedido recibido</text><text x="590" y="1246" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9" fill="#6b7260">con código de pedido</text><path d="M520 1220 H430 V1133 H350" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><rect x="446.0" y="1214" width="58" height="14" rx="7" fill="#fff"/><text x="475" y="1224" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="9.5" fill="#799a42">por correo</text><polygon points="240,1242.0 320.0,1268 240,1294.0 160.0,1268" fill="#f1f3e2" stroke="#799a42" stroke-width="1.3"/><text x="240" y="1272" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11" fill="#22281a">¿Cómo paga?</text><path d="M160 1268 H90 V1300" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><path d="M240 1294 V1300" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><path d="M320 1268 H390 V1300" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><rect x="20" y="1300" width="140" height="40" rx="8" fill="#fff" stroke="#6b7260" stroke-width="1.1"/><text x="90.0" y="1317.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Tarjeta</text><text x="90.0" y="1331.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">vía Tilopay</text><rect x="170" y="1300" width="140" height="40" rx="8" fill="#fff" stroke="#6b7260" stroke-width="1.1"/><text x="240.0" y="1317.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">PayPal</text><text x="240.0" y="1331.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">cuenta o tarjeta</text><rect x="320" y="1300" width="140" height="40" rx="8" fill="#fff" stroke="#6b7260" stroke-width="1.1"/><text x="390.0" y="1317.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">SINPE Móvil</text><text x="390.0" y="1331.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">con comprobante</text><path d="M90 1340 V1354 H390 V1340" stroke="#a9b78a" stroke-width="1.4" fill="none"/><path d="M240 1340 V1354" stroke="#a9b78a" stroke-width="1.4" fill="none"/><path d="M240 1354 V1372" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><ellipse cx="240" cy="1388" rx="82" ry="16" fill="#33401c"/><text x="240" y="1392" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11" fill="#fff">Pago confirmado</text><text x="240" y="1418" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9" fill="#6b7260">queda registrado en el panel</text><path d="M10 1436 H710" stroke="#e3e6cf" stroke-width="1"/><text x="24" y="1454" text-anchor="start" font-family="Archivo,sans-serif" font-weight="700" font-size="10.5" fill="#33401c" letter-spacing="1">DESPUÉS, EN EL NEGOCIO</text><path d="M240 1424 V1428 H300 V1470" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><path d="M660 948 H712 V1428 H420 V1470" stroke="#a9b78a" stroke-width="1.4" fill="none" stroke-dasharray="4 4" marker-end="url(#ska)"/><text x="706" y="1330" text-anchor="end" font-family="Questrial,sans-serif" font-size="9" fill="#6b7260">llega al panel</text><rect x="240" y="1470" width="240" height="46" rx="8" fill="#1c2410"/><text x="360.0" y="1490.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#fbfae3">Panel admin</text><text x="360.0" y="1504.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#b9c29e">solicitud · pago · historial</text><path d="M360 1516 V1536" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><polygon points="360,1538.0 440.0,1562 360,1586.0 280.0,1562" fill="#f1f3e2" stroke="#799a42" stroke-width="1.3"/><text x="360" y="1566" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11" fill="#22281a">¿Qué compró?</text><path d="M280 1562 H120 V1594" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><path d="M360 1586 V1594" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><path d="M440 1562 H600 V1594" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><rect x="170.0" y="1556" width="40" height="14" rx="7" fill="#fff"/><text x="190" y="1566" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="9.5" fill="#799a42">Tour</text><rect x="557.0" y="1568" width="86" height="14" rx="7" fill="#fff"/><text x="600" y="1578" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="9.5" fill="#799a42">Travel Planning</text><text x="372" y="1592" text-anchor="start" font-family="Archivo,sans-serif" font-weight="700" font-size="9.5" fill="#799a42">Artesanía</text><rect x="30" y="1594" width="180" height="40" rx="8" fill="#1c2410"/><text x="120.0" y="1611.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#fbfae3">Cotizar y confirmar</text><text x="120.0" y="1625.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#b9c29e">₡ por edad · Confirmado</text><path d="M120 1634 V1650" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><rect x="30" y="1650" width="180" height="40" rx="8" fill="#1c2410"/><text x="120.0" y="1667.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#fbfae3">Hoja al equipo</text><text x="120.0" y="1681.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#b9c29e">tareas y horario por WhatsApp</text><path d="M120 1690 V1708" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><ellipse cx="120" cy="1724" rx="72" ry="16" fill="#799a42"/><text x="120" y="1728" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11" fill="#fff">Tour en Sepecue</text><rect x="270" y="1594" width="180" height="40" rx="8" fill="#fff" stroke="#799a42" stroke-width="1.3"/><text x="360.0" y="1611.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">Preparar el envío</text><text x="360.0" y="1625.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">artesanía hecha a mano</text><path d="M360 1634 V1708" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><ellipse cx="360" cy="1724" rx="72" ry="16" fill="#799a42"/><text x="360" y="1728" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11" fill="#fff">Envío por Correos</text><rect x="510" y="1594" width="180" height="40" rx="8" fill="#fff" stroke="#4770db" stroke-width="1.3"/><text x="600.0" y="1611.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#22281a">IA arma el borrador</text><text x="600.0" y="1625.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#6b7260">con la base de conocimiento</text><path d="M600 1634 V1650" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><rect x="510" y="1650" width="180" height="40" rx="8" fill="#1c2410"/><text x="600.0" y="1667.5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11.5" fill="#fbfae3">Revisión a mano</text><text x="600.0" y="1681.5" text-anchor="middle" font-family="Questrial,sans-serif" font-size="9.5" fill="#b9c29e">editor del panel</text><path d="M600 1690 V1708" stroke="#a9b78a" stroke-width="1.4" fill="none" marker-end="url(#ska)"/><ellipse cx="600" cy="1724" rx="86" ry="16" fill="#799a42"/><text x="600" y="1728" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11" fill="#fff">Link privado al cliente</text></g></g></svg></div>
+
+        <h3 class="sub-h" style="margin-top:34px;">Arquitectura técnica</h3>
+        <div style="background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 16px 14px;margin-top:10px;">
+          <svg viewBox="0 0 720 300" role="img" aria-label="Diagrama de arquitectura: el navegador pide las páginas a Cloudflare Pages; las Pages Functions usan la base D1 y la API de Gemini; la reserva pasa por WhatsApp y el pago por un link de Tilopay; el tipo de cambio sale de la API de Hacienda" style="width:100%;height:auto;display:block;font-family:'Questrial',sans-serif;">
+            <defs><marker id="sb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#799a42"/></marker></defs>
+            <g font-size="13" text-anchor="middle">
+              <rect x="20" y="120" width="150" height="60" rx="10" fill="#f4f5e6" stroke="#c5cfa8"/><text x="95" y="146" fill="#33401c">Navegador</text><text x="95" y="166" fill="#6b7260" font-size="11">viajero · carrito · admin</text>
+              <rect x="250" y="30" width="200" height="60" rx="10" fill="#799a42"/><text x="350" y="56" fill="#fff">Cloudflare Pages</text><text x="350" y="76" fill="#eef0dc" font-size="11">páginas HTML estáticas</text>
+              <rect x="250" y="200" width="200" height="60" rx="10" fill="#33401c"/><text x="350" y="226" fill="#fbfae3">Pages Functions /api</text><text x="350" y="246" fill="#c5cfa8" font-size="11">pedidos · cotizaciones · admin</text>
+              <rect x="250" y="118" width="200" height="64" rx="10" fill="#fff" stroke="#6b7260"/><text x="350" y="144" fill="#33401c">WhatsApp</text><text x="350" y="164" fill="#6b7260" font-size="11">reserva y revisión a mano</text>
+              <rect x="530" y="20" width="170" height="60" rx="10" fill="#fff" stroke="#799a42" stroke-dasharray="5 4"/><text x="615" y="46" fill="#33401c">Tilopay</text><text x="615" y="66" fill="#6b7260" font-size="11">link de pago · se envía a mano</text>
+              <rect x="530" y="125" width="170" height="60" rx="10" fill="#fff" stroke="#c5cfa8"/><text x="615" y="151" fill="#33401c">Cloudflare D1</text><text x="615" y="171" fill="#6b7260" font-size="11">pedidos · cotizaciones · base</text>
+              <rect x="20" y="235" width="150" height="55" rx="10" fill="#fff" stroke="#c5cfa8"/><text x="95" y="258" fill="#33401c">API de Hacienda</text><text x="95" y="276" fill="#6b7260" font-size="11">tipo de cambio del día</text>
+              <rect x="530" y="230" width="170" height="60" rx="10" fill="#fff" stroke="#c5cfa8"/><text x="615" y="256" fill="#33401c">API de Gemini</text><text x="615" y="276" fill="#6b7260" font-size="11">borrador del itinerario</text>
+            </g>
+            <g stroke="#799a42" stroke-width="1.6" fill="none" marker-end="url(#sb)">
+              <path d="M170 140 L248 70"/><path d="M170 160 L248 222"/><path d="M170 150 L248 150"/><path d="M450 135 L528 62" stroke-dasharray="5 4"/><path d="M450 222 L528 160"/><path d="M450 240 L528 258"/><path d="M250 262 L172 262"/>
+            </g>
+          </svg>
+        </div>
+
+        <h3 class="sub-h" style="margin-top:30px;">Rutas del backend</h3>
+        <div class="sk-api">
+          <div><code>POST /api/tour-request</code><span>Solicitud del formulario del tour: valida, calcula el total en ₡ y la deja “Sin confirmar”. Nunca frena el paso a WhatsApp.</span></div>
+          <div><code>POST /api/orders</code><span>Pedido de Travel Planning. El precio se recalcula en el servidor.</span></div>
+          <div><code>GET /api/itinerary/:token</code><span>Itinerario del cliente, solo con el link.</span></div>
+          <div><code>GET /api/tipo-cambio</code><span>Dólar de venta (Hacienda), en caché 6 h, con respaldo si falla.</span></div>
+          <div><code>/api/admin/login · logout · me</code><span>Sesión con cookie firmada y límite de intentos.</span></div>
+          <div><code>/api/admin/orders</code><span>Pedidos, notas, historial y estados por producto; el total se recalcula si cambia el grupo.</span></div>
+          <div><code>/api/admin/quotes</code><span>Cotizaciones guardadas: crear, editar y borrar.</span></div>
+          <div><code>/api/admin/stats</code><span>Resumen en hora de Costa Rica; tours en ₡ pasados a USD.</span></div>
+          <div><code>/api/admin/team · templates</code><span>Equipo y plantillas de la hoja del tour.</span></div>
+          <div><code>/api/admin/itineraries · kb</code><span>Itinerarios y base de conocimiento.</span></div>
+        </div>
+
+        <h3 class="sub-h" style="margin-top:30px;">Base de datos</h3>
+        <div class="sk-tables">
+          <div><b>Operación</b><span>orders</span><span>order_events</span><span>team_members</span><span>quotes</span><span>itineraries</span><span>settings</span><span>rate_events</span></div>
+          <div><b>Base de conocimiento</b><span>destinations</span><span>activities</span><span>lodgings</span><span>restaurants</span><span>transport_routes</span><span>contacts</span><span>tips</span><span>traveler_profiles</span></div>
+        </div>
+
+        <div class="stack-grid" style="margin-top:18px;">
+          <div><b>Lo que llega al navegador</b><span>HTML, CSS y JavaScript propio, sin el código de ningún framework. El idioma cambia con un diccionario ES/EN.</span></div>
+          <div><b>Claves fuera del código</b><span>La clave del panel y la de la IA son secretos de Cloudflare.</span></div>
+          <div><b>IA con contexto propio</b><span>Gemini recibe solo los datos de la base que calzan con el pedido; el resultado queda como borrador.</span></div>
+          <div><b>Precios en un solo lugar</b><span>Base sin IVA, +13 %, niños al 50 %. La misma regla en el sitio, el cotizador y el servidor.</span></div>
+          <div><b>Carrito de demostración</b><span>Solo guarda producto y cantidad; el pago es simulado hasta “Pedido confirmado”.</span></div>
+          <div><b>Formularios</b><span>Contacto y suscripción vía Formspree, con respuesta en la misma página.</span></div>
+        </div>
+      </section>
+      </div>
+
+      <div class="slide"><section class="section" id="stack">
+        <span class="num">10</span>
+        <h2>Stack y decisiones técnicas</h2>
+        <div class="stack-grid">
+          <div><b>Astro</b><span>Genera las páginas al compilar y no envía su propio código al navegador. Aporta componentes y optimiza cada imagen de forma automática.</span></div>
+          <div><b>JavaScript nativo</b><span>Carrito, precios, idioma y galería escritos sin dependencias, para controlar exactamente lo que descarga el celular.</span></div>
+          <div><b>Animación</b><span>Transiciones CSS y requestAnimationFrame, sin cargar librerías de animación.</span></div>
+          <div><b>AVIF</b><span>Fotos varias veces más livianas que en JPG, sin diferencia visible.</span></div>
+          <div><b>Tilopay</b><span>Link de pago para tarjetas, más PayPal y SINPE. Aún sin integrar: el link se envía a mano y la tienda es demo.</span></div>
+          <div><b>Cloudflare Pages + D1</b><span>Hosting, funciones y base de datos en un mismo lugar, dentro del plan gratuito.</span></div>
+          <div><b>Gemini API</b><span>Arma el borrador de los itinerarios. Como su API es compatible con la de OpenAI, cambiar de proveedor es solo cambiar la configuración.</span></div>
+          <div><b>Figma</b><span>Componentes y auto-layout, en sincronía con el código.</span></div>
+        </div>
+      </section>
+      </div>
+
+      <div class="slide"><section class="section" id="rendimiento">
+        <span class="num">11</span>
+        <h2>Rendimiento y migración a Astro</h2>
+        <p>El sitio funcionaba, pero pesaba. La galería hacía descargar 11 MB de fotos para ver miniaturas, y en Talamanca la gente entra con datos móviles. Lo migré a Astro no por moda, sino porque resuelve justo eso: genera las páginas al compilar, trae un sistema de imágenes que recorta y convierte sola cada foto, y no manda ni un byte de framework al navegador.</p>
+
+        <h3 class="sub-h">Lo que descarga un celular de 390 px</h3>
+
+  <style>
+  #rendimiento code{ font:12.5px/1.45 ui-monospace,Menlo,monospace; background:var(--chip-bg);
+    box-shadow:inset 0 0 0 1px var(--line); padding:1px 6px; border-radius:6px; color:#33401c; }
+  .perf-leyenda{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-lg);
+    margin:var(--space-md) 0 var(--space-lg) !important; font-size:12.5px; color:var(--gray) !important; }
+  .perf-key{ display:inline-flex; align-items:center; gap:var(--space-sm); }
+  .perf-key i{ width:22px; height:10px; border-radius:var(--radius-pill); display:inline-block; }
+  .perf-key .k-antes{ background:var(--chip-bg); box-shadow:inset 0 0 0 1px var(--line); }
+  .perf-key .k-ahora{ background:#5d7632; }
+  .perf-nota{ flex:1 1 220px; min-width:200px; }
+  .perf-bars{ display:flex; flex-direction:column; gap:var(--space-md); }
+  .perf-row{ display:grid; grid-template-columns:150px 64px 1fr 64px; align-items:center; gap:var(--space-md); }
+  .perf-name{ font-size:13px; color:var(--navy); font-weight:600; }
+  .perf-before{ font-size:12.5px; color:var(--gray); text-align:right; }
+  .perf-after{ font-size:12.5px; color:var(--navy); font-weight:700; }
+  .perf-bar{ display:block; width:100%; }
+  .perf-track{ display:block; height:10px; min-width:14px; border-radius:var(--radius-pill);
+    background:var(--chip-bg); box-shadow:inset 0 0 0 1px var(--line); overflow:hidden; }
+  .perf-track i{ display:block; height:100%; min-width:3px; border-radius:var(--radius-pill); background:#5d7632; }
+  .perf-total{ display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--space-md);
+    margin-top:var(--space-lg); padding-top:var(--space-lg); border-top:1.5px solid var(--line); }
+  .perf-total span{ font-size:14px; font-weight:800; color:var(--navy); }
+  .perf-total b{ font-size:20px; font-weight:800; color:var(--navy); }
+  .perf-total em{ font-style:normal; font-size:12.5px; font-weight:600; color:#5d7632;
+    background:var(--chip-bg); box-shadow:inset 0 0 0 1px var(--line);
+    padding:var(--space-xs) var(--space-md); border-radius:var(--radius-pill); }
+  @media (max-width:760px){
+    .perf-row{ grid-template-columns:1fr auto auto; row-gap:var(--space-xs); }
+    .perf-name{ grid-column:1; }
+    .perf-before{ text-align:right; }
+    .perf-bar{ grid-column:1 / -1; }
+  }
+  </style>
+        <p class="perf-leyenda"><span class="perf-key"><i class="k-antes"></i>lo que pesaba</span><span class="perf-key"><i class="k-ahora"></i>lo que pesa ahora</span><span class="perf-nota">Las barras están a la misma escala entre sí, así que se ve de dónde venía el problema.</span></p>
+        <div class="perf-bars">
+            <div class="perf-row">
+              <span class="perf-name">Portada</span>
+              <span class="perf-before">5,7 MB</span>
+              <span class="perf-bar"><span class="perf-track" style="width:50.7%"><i style="width:19.4%"></i></span></span>
+              <span class="perf-after">1,1 MB</span>
+            </div>
+            <div class="perf-row">
+              <span class="perf-name">Tour Esencial</span>
+              <span class="perf-before">3,4 MB</span>
+              <span class="perf-bar"><span class="perf-track" style="width:30.2%"><i style="width:6.1%"></i></span></span>
+              <span class="perf-after">205 KB</span>
+            </div>
+            <div class="perf-row">
+              <span class="perf-name">Experiencia Completa</span>
+              <span class="perf-before">4,1 MB</span>
+              <span class="perf-bar"><span class="perf-track" style="width:36.9%"><i style="width:4.7%"></i></span></span>
+              <span class="perf-after">192 KB</span>
+            </div>
+            <div class="perf-row">
+              <span class="perf-name">Galería</span>
+              <span class="perf-before">11,1 MB</span>
+              <span class="perf-bar"><span class="perf-track" style="width:100.0%"><i style="width:10.0%"></i></span></span>
+              <span class="perf-after">1,1 MB</span>
+            </div>
+            <div class="perf-row">
+              <span class="perf-name">Tour Personalizado</span>
+              <span class="perf-before">3,3 MB</span>
+              <span class="perf-bar"><span class="perf-track" style="width:29.7%"><i style="width:23.6%"></i></span></span>
+              <span class="perf-after">782 KB</span>
+            </div>
+            <div class="perf-row">
+              <span class="perf-name">Tienda</span>
+              <span class="perf-before">353 KB</span>
+              <span class="perf-bar"><span class="perf-track" style="width:3.2%"><i style="width:36.8%"></i></span></span>
+              <span class="perf-after">130 KB</span>
+            </div>
+            <div class="perf-row">
+              <span class="perf-name">Nosotros</span>
+              <span class="perf-before">162 KB</span>
+              <span class="perf-bar"><span class="perf-track" style="width:1.5%"><i style="width:4.9%"></i></span></span>
+              <span class="perf-after">8 KB</span>
+            </div>
+        </div>
+        <div class="perf-total"><span>Total</span><b>28,1 MB → 3,5 MB</b><em>87 % menos</em></div>
+        <p class="ds-cap" style="margin-top:var(--space-lg);line-height:1.6;text-transform:none;letter-spacing:0;font-size:13px !important;">Aparte, el video de la portada bajó de 1080p a 720p: 4,4 MB → 2,0 MB la primera visita y cero en las siguientes, porque la intro no se vuelve a mostrar.</p>
+
+        <h3 class="sub-h">Las tres cosas que costaron</h3>
+        <div class="stack-grid">
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-image"/></svg>El visor que ignoraba el cambio de foto</b><span>En los tours, hacer clic en una miniatura cambia la foto grande asignando <code>src</code> por JavaScript. Al poner <code>srcset</code> para servir el tamaño correcto, el navegador dejó de hacer caso: con <code>srcset</code> presente, un <code>src</code> nuevo se ignora. Terminé publicando las rutas como JSON y cambiando las dos cosas a la vez.</span></div>
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-layers"/></svg>AVIF de 10 bits</b><span>Treinta fotos originales estaban en 10 bits y la librería que optimiza imágenes no las podía abrir. Hubo que reconvertirlas a 8 bits antes de que el build pasara.</span></div>
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-flow"/></svg>Un encabezado distinto en la portada</b><span>Al sacar el CSS de las páginas aparecieron 11,6 KB dentro de la portada que estilaban el nav y la barra de anuncios — componentes de las 15 páginas. La portada tenía un encabezado distinto al resto del sitio en seis medidas, y nadie lo había notado. Unificado.</span></div>
+        </div>
+
+        <h3 class="sub-h">Cómo me aseguré de no romper nada</h3>
+        <p>Mover código que ya funciona es la parte peligrosa. Cada cambio pasó por la misma batería antes de darlo por bueno:</p>
+        <div class="stack-grid">
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-clipboard"/></svg>HTML idéntico byte a byte</b><span>Al sacar el formulario de reserva y los scripts a componentes, el HTML generado tenía que salir exactamente igual que antes. Si cambiaba un byte, algo se había movido.</span></div>
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-pen"/></svg>El texto visible, palabra por palabra</b><span>Las 15 páginas comparadas como conjunto de palabras, sin estilos ni scripts, antes y después de cada paso.</span></div>
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-gear"/></svg>Cada bloque de JavaScript compilado</b><span>Los 46 bloques en línea pasados por el compilador en cada vuelta.</span></div>
+          <div><b><svg class="ic" aria-hidden="true"><use href="#ic-map"/></svg>Ninguna imagen rota</b><span>Las 328 rutas de imagen del HTML resueltas contra el disco. Cero faltantes.</span></div>
+        </div>
+
+        <h3 class="sub-h">Contraste: de 51 fallos a 100 de accesibilidad</h3>
+        <p>Aproveché para auditar el color. Un script recorre las 13 páginas, toma cada texto de la pantalla, calcula el fondo real que tiene debajo — componiendo las capas semitransparentes, que es donde fallan las herramientas automáticas — y mide el contraste. Salían 51 textos bajo el mínimo de WCAG AA: grises demasiado claros, texto blanco sobre el verde de marca, botones de WhatsApp ilegibles. La paleta se partió en dos tonos por color, los grises subieron de <code>#888</code> a <code>#717171</code> y los botones de WhatsApp pasaron a texto oscuro sobre su verde. La accesibilidad en Lighthouse subió de 95 a 100, en celular y en escritorio.</p>
+        <p>El método tiene un límite que vale la pena decir en voz alta: solo mide texto sobre fondos de color. Donde el texto va encima de una foto o de un degradado no existe un único valor que medir, así que esos casos quedan para el ojo y para Lighthouse. Y el último fallo no estaba sobre una foto: eran los links del menú, blanco al 90 % sobre el verde oscuro, a 4,49:1. Mi script redondeaba a dos decimales y lo daba por 4,50. Con blanco pleno quedó en 5,12:1 y la accesibilidad llegó a 100 también en escritorio. Una auditoría automática sirve para lo que sirve, y conviene saber dónde deja de ver.</p>
+      </section>
+      </div>
+
+      <div class="slide" style="padding-bottom:min(55vh,460px);"><section class="section" id="aprendizajes">
+        <span class="num">12</span>
+        <h2>Qué aprendí y qué sigue</h2>
+        <div class="panels">
+          <div class="panel-card"><h3><svg class="ic" aria-hidden="true"><use href="#ic-chat"/></svg>WhatsApp le gana al carrito</h3><p>Un tour de grupo se conversa antes de pagarse. El mensaje ya escrito quita fricción sin quitar a la persona.</p></div>
+          <div class="panel-card"><h3><svg class="ic" aria-hidden="true"><use href="#ic-gear"/></svg>La operación manda</h3><p>El panel sigue cómo trabaja el equipo: si usan WhatsApp, la hoja sale por WhatsApp. Si el negocio cobra en colones, el panel también.</p></div>
+          <div class="panel-card"><h3><svg class="ic" aria-hidden="true"><use href="#ic-spark"/></svg>La IA propone, una persona decide</h3><p>La IA arma el borrador; el valor está en la revisión antes de enviarlo.</p></div>
+        </div>
+        <h3 class="sub-h">Lo que viene</h3>
+        <div class="two-col">
+          <div class="pain"><h3><svg class="ic" aria-hidden="true"><use href="#ic-rocket"/></svg>En el sitio</h3><p>Lanzar en sikuatours.com, activar Tilopay y medir reservas y conversión.</p></div>
+          <div class="pain"><h3><svg class="ic" aria-hidden="true"><use href="#ic-cash"/></svg>En el panel</h3><p>Que el pago con Tilopay se marque solo en el pedido, y medir cuántas cotizaciones terminan en reserva.</p></div>
+        </div>
+      </section>
+      </div>
+    </main>
+  </div>
+
+  <section id="galeria" class="gallery-stage" aria-label="Galería">
+    <div class="g-badge"><span class="num">13</span><h2>Galería</h2></div>
+    <div class="g-viewport">
+      <div class="g-track">
+        <figure class="g-item" data-gidx="1"><img class="g-img" src="img/gallery/sikua/g2.avif" alt="Casa cónica bribri bajo la Vía Láctea" width="1400" height="781" loading="lazy"></figure>
+        <figure class="g-item" data-gidx="6" style="--g-img-x:50%;--g-img-y:73.4%"><img class="g-img" src="img/gallery/sk/mockup-dispositivos-sikua.webp" alt="El sitio de Sikua Tours en monitor, laptop, tablet y celular" width="2880" height="2150" loading="lazy"></figure>
+        <figure class="g-item" data-gidx="7" style="--g-img-x:50%;--g-img-y:50%"><img class="g-img" src="img/gallery/sk/galeria/tarjetas-sikua.webp" alt="Tarjetas de presentación de Sikua Tours en verde, con el logo en relieve, sobre una mesa de madera con mazorcas de cacao" width="1600" height="893" loading="lazy"></figure>
+        <figure class="g-item" data-gidx="0" style="--g-img-x:50%;--g-img-y:38.1%"><img class="g-img" src="img/gallery/sk/galeria/foto-0-202612091548.webp" alt="Rancho Bribri iluminado bajo la Vía Láctea, cuadro final de la intro" width="2880" height="3840" loading="lazy"></figure>
+        <figure class="g-item" data-gidx="4"><img class="g-img" src="img/gallery/sikua/g7.avif" alt="Rana roja venenosa entre hojas secas" width="1400" height="781" loading="lazy"></figure>
+        <figure class="g-item" data-gidx="5" style="--g-img-x:50%;--g-img-y:51.2%"><img class="g-img" src="img/gallery/sk/galeria/foto-5-202612091552.webp" alt="Baño en un río de aguas claras en Sepecue" width="2880" height="3840" loading="lazy"></figure>
+        <figure class="g-item" data-gidx="2" style="--g-img-x:50%;--g-img-y:58.7%"><img class="g-img" src="img/gallery/sk/galeria/foto-2-202612091621.webp" alt="Caminata por la selva de Talamanca" width="2880" height="3840" loading="lazy"></figure>
+        <figure class="g-item" data-gidx="3" style="--g-img-x:50%;--g-img-y:50%"><img class="g-img" src="img/gallery/sk/galeria/foto-3-202612091623.webp" alt="Sello de Sikua Tours sobre el verde de la marca" width="2880" height="1620" loading="lazy"></figure>
+      </div>
+    </div>
+    <div class="g-end" id="g-end" aria-hidden="true">
+      <button type="button" class="g-close" id="g-close" aria-label="Cerrar galería y volver al contenido del proyecto" title="Cerrar galería" tabindex="-1">↑</button>
+      <button type="button" id="g-top" tabindex="-1">Volver al proyecto</button>
+      <a href="index.html?s=proyectos" tabindex="-1">← Volver al portafolio</a>
+    </div>
+    <div class="g-progress"><i></i></div>
+  </section>
+
+<script>
+// Shorts de YouTube: se carga el reproductor solo al hacer clic (la página no carga YouTube de entrada).
+// Abierta como archivo local (file://) YouTube no deja reproducir incrustado, así que ahí abre el video en otra pestaña.
+document.querySelectorAll('.yt-short').forEach(function(b){
+  b.addEventListener('click',function(){
+    var id=b.dataset.id;
+    if(location.protocol==='file:'){ window.open('https://www.youtube.com/shorts/'+id,'_blank','noopener'); return; }
+    if(b.querySelector('iframe')) return;
+    var f=document.createElement('iframe');
+    f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1&modestbranding=1';
+    f.title=b.getAttribute('aria-label').replace('Reproducir video: ','');
+    f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen=true;
+    b.appendChild(f); b.querySelector('.yt-play').remove();
+  });
+});
+</script>
+<script>
+// Galería: orden guardado + modo edición (abrir la página con ?editar)
+(function(){
+  var track=document.querySelector('#galeria .g-track'), sec=document.getElementById('galeria');
+  var KEY='skGalleryOrder_v1';
+  var items=function(){return [].slice.call(track.children);};
+  var ids=function(){return items().map(function(e){return e.dataset.gidx;});};
+  function apply(order){ order.forEach(function(id){ var el=track.querySelector('[data-gidx="'+id+'"]'); if(el) track.appendChild(el); }); }
+  window.__gFileOrder=ids();
+  try{ var s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.length===items().length) apply(s); }catch(e){}
+  if(!/[?&]editar\b/.test(location.search)) return;
+  var bar=document.createElement('div'); bar.className='g-bar';
+  bar.innerHTML='<span>Arrastra las miniaturas para cambiar el orden</span><button type="button" class="reset">Orden original</button>';
+  var panel=document.createElement('div'); panel.className='g-order';
+  panel.innerHTML='<p>Orden de la galería</p><div class="g-order-list"></div>';
+  sec.appendChild(panel); panel.insertBefore(bar,panel.firstChild);
+  var list=panel.querySelector('.g-order-list'), original=ids(), drag=null;
+  function render(){
+    list.innerHTML='';
+    items().forEach(function(it,n){
+      var im=it.querySelector('img'), t=document.createElement('div');
+      t.className='g-thumb'; t.draggable=true; t.dataset.id=it.dataset.gidx;
+      t.innerHTML='<img src="'+(im?im.currentSrc||im.src:'')+'" alt=""><b>'+(n+1)+'</b>';
+      t.addEventListener('dragstart',function(e){drag=t;t.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',t.dataset.id);}catch(x){}});
+      t.addEventListener('dragend',function(){t.classList.remove('dragging');drag=null;commit();});
+      t.addEventListener('dragover',function(e){e.preventDefault(); if(!drag||drag===t) return;
+        var r=t.getBoundingClientRect(); list.insertBefore(drag,(e.clientX<r.left+r.width/2)?t:t.nextSibling);});
+      list.appendChild(t);
+    });
+  }
+  function commit(){
+    var order=[].slice.call(list.children).map(function(t){return t.dataset.id;});
+    apply(order); render();
+    if(window.ScrollTrigger) ScrollTrigger.refresh();
+  }
+  bar.querySelector('.reset').onclick=function(){ localStorage.removeItem(KEY); apply(original); render(); if(window.ScrollTrigger) ScrollTrigger.refresh(); bar.querySelector('span').textContent='Orden original (falta guardar)'; };
+  render();
+})();
+</script>
+<script>
+// Galería · modo edición (?editar): botón "Reemplazar" en cada foto.
+// Eliges una foto, se ve al tiro; "Guardar fotos" pide la carpeta PROYECTOS-PORTAFOLIO (una vez),
+// guarda cada foto en WebP en img/gallery/sk/galeria/ y cambia solo esa foto en este archivo HTML.
+// Las fotos anteriores no se borran. Funciona en Chrome o Edge.
+(function(){
+  if(!/[?&]editar\b/.test(location.search)) return;
+  var sec=document.getElementById('galeria'); if(!sec) return;
+  var MAX=2880, Q=0.9, DIR=['img','gallery','sk','galeria'];
+  var pending={}; // gidx -> {blob, w, h}
+  var posPending={}; // gidx -> {x,y} | {reset:true}
+  var page=decodeURIComponent(location.pathname.split('/').pop()||'');
+  var bar=document.createElement('div'); bar.className='g-editbar';
+  bar.innerHTML='<span class="g-msg">Sin cambios</span><button type="button" class="save" disabled>Guardar cambios</button>';
+  sec.appendChild(bar);
+  var msg=bar.querySelector('.g-msg'), saveBtn=bar.querySelector('.save');
+  function say(t){ msg.textContent=t; }
+  var track=sec.querySelector('.g-track');
+  function domOrder(){ return [].slice.call(track.querySelectorAll(':scope > .g-item')).map(function(f){return f.dataset.gidx;}); }
+  var fileOrder=window.__gFileOrder||null; // orden escrito en el HTML
+  function htmlOrder(t){ var m, re=/<figure class="g-item" data-gidx="(\d+)"/g, o=[]; while((m=re.exec(t))) o.push(m[1]); return o; }
+  function orderChanged(){ var a=domOrder(); var b=fileOrder||a; return a.join()!==b.join(); }
+  function refreshBtn(){
+    var o={}; Object.keys(pending).concat(Object.keys(posPending)).forEach(function(k){o[k]=1;});
+    var n=Object.keys(o).length, oc=orderChanged(), parts=[];
+    if(n) parts.push(n+' foto'+(n>1?'s':'')); if(oc) parts.push('orden');
+    saveBtn.disabled=!parts.length; saveBtn.textContent='Guardar cambios';
+    say(parts.length?'Cambios sin guardar: '+parts.join(' + '):'Sin cambios');
+  }
+  new MutationObserver(function(){ refreshBtn(); }).observe(track,{childList:true});
+
+  // Carpeta recordada: Chrome la pide solo la primera vez
+  function idb(){ return new Promise(function(res,rej){ var r=indexedDB.open('sk-editar',1); r.onupgradeneeded=function(){ r.result.createObjectStore('h'); }; r.onsuccess=function(){res(r.result);}; r.onerror=function(){rej(r.error);}; }); }
+  function idbGet(k){ return idb().then(function(db){ return new Promise(function(res){ var q=db.transaction('h').objectStore('h').get(k); q.onsuccess=function(){res(q.result);}; q.onerror=function(){res(null);}; }); }).catch(function(){return null;}); }
+  function idbSet(k,v){ return idb().then(function(db){ db.transaction('h','readwrite').objectStore('h').put(v,k); }).catch(function(){}); }
+  function help(){
+    return new Promise(function(res){
+      var d=document.createElement('div'); d.className='g-help';
+      d.innerHTML='<p><b>Guardar por primera vez</b></p><ol><li>Se abre una ventana para elegir carpeta.</li><li>Ve a <b>Escritorio</b>, haz clic una vez en <b>PROYECTOS-PORTAFOLIO</b> y aprieta <b>Seleccionar</b> (o Abrir).</li><li>Chrome pregunta si permites editar: elige <b>Editar archivos</b>.</li></ol><p>No tienes que crear ninguna carpeta. Después Chrome la recuerda.</p><div><button type="button" class="no">Cancelar</button><button type="button" class="ok">Elegir carpeta</button></div>';
+      sec.appendChild(d);
+      d.querySelector('.ok').onclick=function(){ d.remove(); res(true); };
+      d.querySelector('.no').onclick=function(){ d.remove(); res(false); };
+    });
+  }
+  async function getRoot(){
+    var h=await idbGet('root');
+    if(h){
+      try{
+        var perm=await h.queryPermission({mode:'readwrite'});
+        if(perm!=='granted') perm=await h.requestPermission({mode:'readwrite'});
+        if(perm==='granted'){ try{ await h.getFileHandle(page); return h; }catch(x){} }
+      }catch(x){}
+    }
+    if(!(await help())) return null;
+    var root=await window.showDirectoryPicker({id:'portafolio',mode:'readwrite',startIn:'desktop'});
+    try{ await root.getFileHandle(page); }catch(x){ say('Esa no es: elige la carpeta PROYECTOS-PORTAFOLIO (la que tiene '+page+').'); return null; }
+    idbSet('root',root);
+    return root;
+  }
+  function reorderHtml(html,order){
+    var re=/<figure class="g-item" data-gidx="(\d+)"[^>]*>[\s\S]*?<\/figure>/g, m, blocks={}, first=-1, last=-1;
+    while((m=re.exec(html))){ if(first<0) first=m.index; blocks[m[1]]=m[0]; last=m.index+m[0].length; }
+    if(first<0||order.some(function(id){return !blocks[id];})) return html;
+    var between=html.slice(first,last), sep=(between.match(/<\/figure>(\s*)<figure/)||[,'\n        '])[1];
+    return html.slice(0,first)+order.map(function(id){return blocks[id];}).join(sep)+html.slice(last);
+  }
+
+  function toWebp(file){
+    return createImageBitmap(file).then(function(bm){
+      var k=Math.min(1, MAX/bm.width), w=Math.round(bm.width*k), h=Math.round(bm.height*k);
+      var c=document.createElement('canvas'); c.width=w; c.height=h;
+      c.getContext('2d').drawImage(bm,0,0,w,h);
+      return new Promise(function(res,rej){ c.toBlob(function(b){ b?res({blob:b,w:w,h:h}):rej(new Error('No se pudo convertir')); },'image/webp',Q); });
+    });
+  }
+
+  [].slice.call(sec.querySelectorAll('.g-item')).forEach(function(fig){
+    var img=fig.querySelector('img'); if(!img) return;
+    var tools=document.createElement('div'); tools.className='g-item-tools';
+    tools.innerHTML='<label>Reemplazar<input type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label>'
+      +'<button type="button" class="g-adj">Ajustar</button><button type="button" class="g-reset">Restablecer</button>';
+    fig.appendChild(tools);
+    var adj=tools.querySelector('.g-adj'), rst=tools.querySelector('.g-reset');
+    function curPos(){ var m=(getComputedStyle(img).objectPosition||'50% 50%').match(/(-?[\d.]+)%\s+(-?[\d.]+)%/); return m?{x:+m[1],y:+m[2]}:{x:50,y:50}; }
+    function setPos(x,y){ fig.style.setProperty('--g-img-x',x.toFixed(1)+'%'); fig.style.setProperty('--g-img-y',y.toFixed(1)+'%'); posPending[fig.dataset.gidx]={x:+x.toFixed(1),y:+y.toFixed(1)}; refreshBtn(); }
+    adj.addEventListener('click',function(){ var on=fig.classList.toggle('g-adjusting'); adj.classList.toggle('on',on); adj.textContent=on?'Listo':'Ajustar'; });
+    rst.addEventListener('click',function(){ fig.style.removeProperty('--g-img-x'); fig.style.removeProperty('--g-img-y'); posPending[fig.dataset.gidx]={reset:true}; refreshBtn(); say('Posición original. Guarda para aplicarla.'); });
+    var st=null;
+    fig.addEventListener('pointerdown',function(e){
+      if(!fig.classList.contains('g-adjusting')||e.button>0||e.target.closest('.g-item-tools')) return;
+      var iw=img.naturalWidth||+img.getAttribute('width')||1600, ih=img.naturalHeight||+img.getAttribute('height')||900, W=fig.clientWidth, H=fig.clientHeight, k=Math.max(W/iw,H/ih), p=curPos();
+      st={x:e.clientX,y:e.clientY,px:p.x,py:p.y,ox:iw*k-W,oy:ih*k-H};
+      fig.classList.add('g-dragging'); try{fig.setPointerCapture(e.pointerId);}catch(x){} e.preventDefault();
+    });
+    fig.addEventListener('pointermove',function(e){
+      if(!st) return;
+      var x=st.ox>1?st.px-(e.clientX-st.x)/st.ox*100:st.px, y=st.oy>1?st.py-(e.clientY-st.y)/st.oy*100:st.py;
+      setPos(Math.max(0,Math.min(100,x)),Math.max(0,Math.min(100,y)));
+    });
+    function endDrag(){ if(!st) return; st=null; fig.classList.remove('g-dragging'); say('Posición lista para guardar'); }
+    fig.addEventListener('pointerup',endDrag); fig.addEventListener('pointercancel',endDrag);
+    tools.querySelector('input').addEventListener('change',function(e){
+      var f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
+      say('Convirtiendo…');
+      toWebp(f).then(function(r){
+        pending[fig.dataset.gidx]=r;
+        img.src=URL.createObjectURL(r.blob); img.width=r.w; img.height=r.h;
+        say('Lista para guardar ('+Math.round(r.blob.size/1024)+' KB)'); refreshBtn();
+      }).catch(function(){ say('No pude leer esa foto. Usa JPG, PNG o WebP.'); });
+    });
+  });
+
+  saveBtn.addEventListener('click',async function(){
+    if(!window.showDirectoryPicker){ say('Tu navegador no deja guardar en carpetas. Abre la página en Chrome.'); return; }
+    try{
+      var root=await getRoot(); if(!root){ if(!/Esa no es/.test(msg.textContent)) refreshBtn(); return; }
+      say('Guardando…');
+      var htmlHandle=await root.getFileHandle(page);
+      var dir=root; for(var i=0;i<DIR.length;i++) dir=await dir.getDirectoryHandle(DIR[i],{create:true});
+      var html=await (await htmlHandle.getFile()).text();
+      var stamp=new Date().toISOString().replace(/\D/g,'').slice(0,12), done=0;
+      for(var id in pending){
+        var r=pending[id], name='foto-'+id+'-'+stamp+'.webp';
+        var fh=await dir.getFileHandle(name,{create:true}), w=await fh.createWritable();
+        await w.write(r.blob); await w.close();
+        var re=new RegExp('(<figure class="g-item" data-gidx="'+id+'"[^>]*>\\s*<img class="g-img" src=")[^"]*("[^>]*?width=")\\d+(" height=")\\d+');
+        if(!re.test(html)) continue;
+        html=html.replace(re,'$1'+DIR.join('/')+'/'+name+'$2'+r.w+'$3'+r.h);
+        done++;
+      }
+      for(var pid in posPending){
+        var pp=posPending[pid], fre=new RegExp('<figure class="g-item" data-gidx="'+pid+'"[^>]*>');
+        if(!fre.test(html)) continue;
+        var tag='<figure class="g-item" data-gidx="'+pid+'"'+(pp.reset?'':' style="--g-img-x:'+pp.x+'%;--g-img-y:'+pp.y+'%"')+'>';
+        html=html.replace(fre,tag);
+        if(!(pid in pending)) done++;
+      }
+      var oc=orderChanged(), ord=domOrder();
+      if(oc) html=reorderHtml(html,ord);
+      var hw=await htmlHandle.createWritable(); await hw.write(html); await hw.close();
+      try{ localStorage.removeItem('skGalleryOrder_v1'); }catch(x){}
+      pending={}; posPending={}; fileOrder=htmlOrder(html); refreshBtn();
+      say('Guardado ✓ '+(done?done+' foto'+(done!==1?'s':''):'')+(done&&oc?' + ':'')+(oc?'orden':'')+'. Recarga para ver la versión final.');
+    }catch(e){ if(e&&e.name==='AbortError') say('Cancelaste la ventana. Tus cambios siguen aquí: vuelve a apretar Guardar cambios.'); else say('No se pudo guardar: '+(e&&e.message||e)); }
+  });
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.3.26/dist/lenis.min.js"></script>
+<style>
+  /* Lenis: evita que el html/body se comporten raro mientras el scroll es smooth */
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto; }
+  .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+  .lenis.lenis-stopped { overflow: hidden; }
+</style>
+<script>
+  // --- LENIS: smooth scroll experimental (solo en esta copia de prueba) ---
+  // heroSnap se define más abajo (snap hero → video); mientras sea null, scroll normal.
+  let heroSnap = null;
+  const lenis = new Lenis({
+    duration: 1.2,
+    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    // Se consulta en cada gesto de rueda: devolver false = Lenis lo ignora (lo manejamos nosotros).
+    virtualScroll: (e) => (heroSnap ? heroSnap(e.deltaY) : true),
+  });
+  // conecta Lenis con el ticker de GSAP para que ScrollTrigger se actualice
+  // en cada frame del scroll suave (si no haces esto, el pineo de las
+  // secciones de abajo se desincroniza del scroll real)
+  gsap.registerPlugin(ScrollTrigger);
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+  gsap.ticker.lagSmoothing(0);
+  // --- fin Lenis ---
+
+  // Efecto "tapado": el frame de Dispositivos se pinea y cubre al frame del logo 3D
+  // al hacer scroll, en vez de simplemente empujarlo hacia arriba.
+  ScrollTrigger.create({
+    trigger: "#frame-logo",
+    start: "top top",
+    pin: true,
+    pinSpacing: false,
+  });
+  const stEscritorio = ScrollTrigger.create({
+    trigger: "#frame-dispositivos",
+    start: "top top",
+    pin: true,
+    pinSpacing: false,
+  });
+
+  // Scroll controlado hero ↔ video: un gesto de scroll lleva de un frame al otro,
+  // y el video queda exactamente donde se pinea. Fuera de esa zona, el scroll es el de siempre.
+  (function(){
+    const SNAP_DURATION = 1.1;
+    const SETTLE_MS = 160;
+    const EPS = 2;
+    const ease = (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t));
+    let busy = false;
+    let settleTimer = null;
+
+    // Posición donde el video llena justo el espacio bajo el header (antes de pinearse).
+    const HEADER_H = 68; // mismo valor que usan los frames: calc(100vh - 68px)
+    const videoY = () => Math.max(0, stEscritorio.start - HEADER_H);
+
+    const goTo = (y) => {
+      busy = true;
+      lenis.scrollTo(y, {
+        duration: SNAP_DURATION,
+        easing: ease,
+        lock: true,
+        force: true,
+        onComplete: () => { busy = false; },
+      });
+    };
+
+    // dir > 0: hacia abajo, dir < 0: hacia arriba. Devuelve true si el gesto fue absorbido.
+    const attempt = (dir) => {
+      if (busy) return true;
+      const y = lenis.scroll;
+      const target = videoY();
+      if (dir > 0 && y < target - EPS) { goTo(target); return true; }
+      if (dir < 0 && y > EPS && y <= stEscritorio.start + EPS) { goTo(0); return true; }
+      return false;
+    };
+
+    heroSnap = (deltaY) => !attempt(Math.sign(deltaY));
+
+    // Teclado: flechas, PageUp/PageDown y espacio hacen el mismo salto.
+    window.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|VIDEO)$/.test(t.tagName))) return;
+      let dir = 0;
+      if (e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) dir = 1;
+      else if (e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) dir = -1;
+      if (dir && attempt(dir)) e.preventDefault();
+    });
+
+    // Táctil / barra de scroll: si el scroll se detiene a medio camino, termina en el más cercano.
+    lenis.on('scroll', () => {
+      clearTimeout(settleTimer);
+      if (busy) return;
+      settleTimer = setTimeout(() => {
+        if (busy) return;
+        const y = lenis.scroll;
+        const target = videoY();
+        if (y > EPS && y < target - EPS) goTo(y > target / 2 ? target : 0);
+      }, SETTLE_MS);
+    });
+  })();
+
+
+  // Galería: sube y tapa el case study (el case study queda pineado al final).
+  const galleryEl = document.getElementById("galeria");
+  ScrollTrigger.create({
+    trigger: ".case-study",
+    start: "bottom bottom",
+    end: () => "+=" + galleryEl.offsetHeight,
+    pin: true,
+    pinSpacing: false,
+    invalidateOnRefresh: true,
+  });
+
+  // Scroll horizontal: con la galería ya encima, se fija y el scroll vertical
+  // desplaza la cinta de imágenes hacia el lado. Al terminar, la página continúa.
+  (function(){
+    const track = galleryEl.querySelector(".g-track");
+    const bar = galleryEl.querySelector(".g-progress i");
+    const endBox = document.getElementById("g-end");
+    const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
+    const hTween = gsap.to(track, {
+      x: () => -dist(),
+      ease: "none",
+      scrollTrigger: {
+        trigger: galleryEl,
+        start: "top 68px",
+        end: () => "+=" + dist(),
+        pin: true,
+        scrub: 0.6,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          bar.style.width = (self.progress * 100) + "%";
+          const on = self.progress > 0.97;
+          if (endBox.classList.contains("show") !== on) {
+            endBox.classList.toggle("show", on);
+            endBox.setAttribute("aria-hidden", on ? "false" : "true");
+            endBox.querySelectorAll("button,a").forEach(el => el.tabIndex = on ? 0 : -1);
+          }
+        }
+      }
+    });
+    const goTo = (y) => {
+      if (typeof lenis !== "undefined" && lenis && lenis.scrollTo) lenis.scrollTo(y, { duration: 1.6 });
+      else window.scrollTo({ top: y, behavior: "smooth" });
+    };
+    // Flecha: cierra la galería y vuelve al contenido justo antes de ella.
+    document.getElementById("g-close").addEventListener("click", () => goTo(Math.max(0, hTween.scrollTrigger.start - 2)));
+    // Volver al proyecto: arriba de todo.
+    document.getElementById("g-top").addEventListener("click", () => goTo(0));
+  })();
+
+  // Paneles: cada .slide se pega cuando termina de mostrarse y el siguiente lo tapa.
+  // Si un panel es más alto que la pantalla, se pega por su borde inferior.
+  (function(){
+    const slides = [...document.querySelectorAll(".slide:not(.intro)")];
+    const setTops = () => {
+      slides.forEach(sl => {
+        const top = Math.min(68, window.innerHeight - sl.offsetHeight) + "px";
+        if (sl.style.top !== top) sl.style.top = top; // solo si cambió: evita saltos al hacer scroll
+      });
+    };
+    let raf = 0, refreshT = 0;
+    const schedule = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(setTops);
+      clearTimeout(refreshT);
+      refreshT = setTimeout(() => ScrollTrigger.refresh(), 400); // pines al día cuando termina de cambiar
+    };
+    setTops();
+    window.addEventListener("resize", schedule);
+    if (window.ResizeObserver) { const ro = new ResizeObserver(schedule); slides.forEach(sl => ro.observe(sl)); }
+    window.addEventListener("load", () => { setTops(); ScrollTrigger.refresh(); });
+
+    // Los anclas (#problema, #solucion…) van a la posición natural del panel.
+    const main = document.querySelector(".main");
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      const id = a.getAttribute("href").slice(1);
+      const target = id && document.getElementById(id);
+      const slide = target && target.closest(".slide");
+      if (!slide) return;
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        const all = [...main.children].filter(el => el.classList.contains("slide"));
+        let y = main.getBoundingClientRect().top + window.scrollY;
+        for (const el of all) { if (el === slide) break; y += el.offsetHeight; }
+        window.scrollTo({ top: Math.max(0, y - 68), behavior: "smooth" });
+      });
+    });
+  })();
+</script>
+
+
+<script>
+(function(){
+  var lb=document.createElement('div');lb.className='lb';lb.setAttribute('data-lenis-prevent','');lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label','Imagen ampliada');
+  lb.innerHTML='<button class="lb-x" type="button" aria-label="Cerrar">×</button><button class="lb-nav lb-prev" type="button" aria-label="Imagen anterior">‹</button><button class="lb-nav lb-next" type="button" aria-label="Imagen siguiente">›</button><img alt=""><div class="lb-cap"></div>';
+  document.body.appendChild(lb);
+  var im=lb.querySelector('img'),cap=lb.querySelector('.lb-cap');
+  var group=[],idx=0;
+  function show(){
+    var t=group[idx];
+    im.src=t.currentSrc||t.src;im.alt=t.alt;
+    cap.textContent=(group.length>1?(idx+1)+' / '+group.length+' · ':'')+t.alt;
+  }
+  function open(t){
+    var box=t.closest('.zoomable');
+    group=[].slice.call(box.querySelectorAll('img'));
+    idx=Math.max(0,group.indexOf(t));
+    lb.classList.toggle('single',group.length<2);
+    show();lb.classList.add('open');document.documentElement.style.overflow='hidden';
+  }
+  function step(d){if(group.length<2)return;idx=(idx+d+group.length)%group.length;show();}
+  function close(){lb.classList.remove('open');document.documentElement.style.overflow='';}
+  document.addEventListener('click',function(e){var t=e.target.closest('.zoomable img');if(t){e.preventDefault();open(t);}});
+  lb.addEventListener('click',function(e){
+    if(e.target.closest('.lb-prev')){e.stopPropagation();step(-1);return;}
+    if(e.target.closest('.lb-next')){e.stopPropagation();step(1);return;}
+    close();
+  });
+  lb.addEventListener('wheel',function(e){e.preventDefault();},{passive:false});
+  var sx=null;
+  lb.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;},{passive:true});
+  lb.addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50){step(dx<0?1:-1);}},{passive:true});
+  document.addEventListener('keydown',function(e){
+    if(!lb.classList.contains('open'))return;
+    if(e.key==='Escape')close();
+    else if(e.key==='ArrowLeft')step(-1);
+    else if(e.key==='ArrowRight')step(1);
+  });
+})();
+</script>
+
+<script>
+/* Intro: el texto y el logo aparecen en los últimos 4 segundos del video */
+(function(){
+  var v=document.querySelector('#frame-logo .intro-video'), c=document.querySelector('#frame-logo .intro-copy');
+  if(!v||!c) return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){ c.classList.add('is-on'); return; }
+  var LAST=4;
+  function tick(){
+    if(v.duration&&isFinite(v.duration)) c.classList.toggle('is-on', v.currentTime >= v.duration-LAST);
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  v.addEventListener('error',function(){ c.classList.add('is-on'); });
+})();
+</script>
+<script>
+/* Carrusel: afiche horizontal; al hacer clic se abre en grande y la rueda del mouse lo desplaza de lado */
+(function(){
+  var btn=document.querySelector('.dg-pano'); if(!btn) return;
+  var lb=document.createElement('div'); lb.className='pano-lb'; lb.setAttribute('role','dialog'); lb.setAttribute('aria-modal','true'); lb.setAttribute('aria-label','Carrusel completo'); lb.setAttribute('data-lenis-prevent','');
+  lb.innerHTML='<button class="pano-lb-x" type="button" aria-label="Cerrar">×</button><div class="pano-lb-track"><img alt=""></div><div class="pano-lb-cap">Desliza con el scroll · Esc para cerrar</div>';
+  document.body.appendChild(lb);
+  var tr=lb.querySelector('.pano-lb-track'), im=tr.querySelector('img');
+  function open(){ im.src=btn.dataset.full; im.alt=btn.querySelector('img').alt; lb.classList.add('open'); document.documentElement.style.overflow='hidden'; tr.scrollLeft=0; lb.querySelector('.pano-lb-x').focus(); }
+  function close(){ lb.classList.remove('open'); document.documentElement.style.overflow=''; btn.focus(); }
+  btn.addEventListener('click',open);
+  lb.querySelector('.pano-lb-x').addEventListener('click',close);
+  lb.addEventListener('click',function(e){ if(e.target===lb||e.target===tr) close(); });
+  document.addEventListener('keydown',function(e){ if(!lb.classList.contains('open')) return;
+    if(e.key==='Escape') close();
+    if(e.key==='ArrowRight') tr.scrollBy({left:400,behavior:'smooth'});
+    if(e.key==='ArrowLeft') tr.scrollBy({left:-400,behavior:'smooth'}); });
+  tr.addEventListener('wheel',function(e){ if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){ e.preventDefault(); tr.scrollLeft+=e.deltaY; } },{passive:false});
+})();
+</script>
+<script>
+  (function(){
+    var v=document.querySelector('#frame-dispositivos video'); if(!v||!('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function(e){ e[0].isIntersecting ? v.play().catch(function(){}) : v.pause(); },{threshold:.5}).observe(v);
+  })();
+</script>
+<script>
+  // Vistas previas de pantallazos: el recuadro toma la proporción real de la imagen,
+  // y en las filas de 3 el ancho de cada una se reparte para que queden a la misma altura.
+  (function(){
+    var imgs=document.querySelectorAll('.shot .frame img, .panel-scroll-item img, .hero-image img');
+    imgs.forEach(function(img){
+      function fit(){
+        var w=img.naturalWidth, h=img.naturalHeight; if(!w||!h) return;
+        var box=img.parentElement; box.style.aspectRatio=w+' / '+h;
+        if(box.classList.contains('panel-scroll-item')){ box.style.height='auto'; box.style.width='min(86vw,'+Math.round(375*w/h)+'px)'; }
+        var fig=img.closest('.shot'); if(fig) fig.style.flexGrow=(w/h).toFixed(4);
+      }
+      img.complete ? fit() : img.addEventListener('load',fit);
+    });
+  })();
+</script>
+</body>
+</html>
