@@ -1,0 +1,72 @@
+/* Casos de estudio en celular y tablet. Todo vive bajo 1180px: el escritorio no cambia. */
+.cs-burger,.cs-hint{display:none}
+
+@media (max-width:1180px){
+  /* Menú desplegable */
+  .cs-menu .site-header .cs-burger{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:auto;padding:0;background:none;border:1px solid rgba(255,255,255,.3);border-radius:10px;cursor:pointer;flex-shrink:0}
+  .cs-burger svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+  .cs-burger .x,.cs-burger[aria-expanded=true] .bars{display:none}
+  .cs-burger[aria-expanded=true] .x{display:block}
+  .cs-menu .site-header .nav-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:2px;margin:0;padding:10px 16px 18px;max-height:calc(100vh - 68px);max-height:calc(100dvh - 68px);overflow-y:auto;box-shadow:0 18px 30px rgba(0,0,0,.35)}
+  .cs-menu .site-header .nav-links.open{display:flex}
+  .cs-menu .site-header .nav-links a{display:flex;align-items:center;justify-content:center;min-height:46px}
+
+  /* Columna de contenido e índice */
+  .case-study{align-items:stretch;gap:36px}
+  .case-study .main{flex:none;width:100%;max-width:752px;margin-inline:auto}
+  .case-study .sidebar{max-width:752px;margin-inline:auto;gap:16px}
+  .case-study .sidebar .role-eyebrow{margin-top:-10px}
+  .case-study .sidebar .nav{flex-direction:row;flex-wrap:wrap;gap:8px;padding-top:6px}
+  .case-study .sidebar .nav a{display:flex;align-items:center;min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:999px}
+  .case-study .sidebar .tags,.case-study .sidebar .actions{padding-top:4px}
+}
+
+/* Botones del final de la galería en una sola línea */
+@media (min-width:641px) and (max-width:1180px){
+  .gallery-stage .g-end{width:max-content;max-width:calc(100% - 32px);white-space:nowrap}
+}
+
+@media (max-width:760px){
+  .case-study{padding:40px 20px 96px}
+  /* Diagramas: tamaño legible, se deslizan hacia el lado */
+  .cs-diagram{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .cs-diagram > svg{min-width:700px}
+  .cs-menu .case-study .main p.cs-hint{display:block;margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--gray,#6b7280)}
+}
+
+@media (max-width:600px){
+  .main .image-row{flex-direction:column;gap:20px}
+  .main .image-row > *{flex:none;width:100%}
+  /* El logo ya dice el nombre: se oculta el texto repetido */
+  .site-header .nav-logo img + .wordmark{display:none}
+}
+
+@media (max-width:480px){
+  .main .panels,.main .stack-grid,.main .two-col,.main .gallery-grid{grid-template-columns:1fr}
+  .main .gauges{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Fragancia: en pantallas verticales las piezas de marca se ven completas, sin recorte */
+@media (orientation:portrait) and (max-width:1180px){
+  .gallery-stage .g-item img[src*="gallery/fu/"]{object-fit:contain;object-position:center}
+}
+
+/* Teléfonos angostos: la tabla de estados de botones cabe completa */
+@media (max-width:400px){
+  .main .btn-matrix .bm-grid{grid-template-columns:54px repeat(4,minmax(0,1fr));gap:12px 5px}
+  .main .btn-matrix .bm-grid > *{min-width:0}
+  .main .btn-matrix .bm-h,.main .btn-matrix .bm-h small{font-size:8px;letter-spacing:0;overflow-wrap:anywhere}
+  .main .btn-matrix .bm{font-size:7.5px;letter-spacing:0;padding:9px 0}
+  .main .ds-type{flex-wrap:wrap;row-gap:6px}
+  .main .ds-type > *{min-width:0;max-width:100%;overflow-wrap:anywhere}
+  .case-study .main .ds-types{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Dra. Orozco: los retratos se recortan desde arriba para no cortar la cara */
+@media (max-width:1180px){
+  .main img[src*="gallery/drao/hero-main"],
+  .main img[src*="gallery/drao/dra-foto"]{object-position:50% 8%}
+}
+/* La galería usa el mismo encuadre en todos los anchos */
+.main .gallery-grid img[src*="gallery/drao/hero-main"],
+.main .gallery-grid img[src*="gallery/drao/dra-foto"]{object-position:50% 8%}
