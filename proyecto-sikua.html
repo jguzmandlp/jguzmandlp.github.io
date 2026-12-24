@@ -618,6 +618,8 @@
 .g-editbar button:disabled{opacity:.45;cursor:default}
 .g-item-tools label{color:#fff}
 </style>
+<!-- cs-touch: celular y tablet. Ahí la intro y la galería usan scroll nativo, sin pines -->
+<script>if(matchMedia('(max-width:1180px),(hover:none) and (pointer:coarse)').matches)document.documentElement.classList.add('cs-touch')</script>
 <link rel="stylesheet" href="case-responsive.css">
 <script src="case-responsive.js" defer></script>
 </head>
@@ -675,6 +677,7 @@
     </nav>
   </header>
 
+  <div class="cs-intro">
   <div id="frame-logo">
     <video class="intro-video" src="img/gallery/sk/intro-sikua.mp4" poster="img/gallery/sk/intro-sikua-poster.webp" preload="auto" autoplay muted loop playsinline aria-hidden="true" tabindex="-1"></video>
     <div class="intro-scrim"></div>
@@ -689,6 +692,7 @@
   <div id="frame-dispositivos">
     <video src="img/gallery/sk/dispositivos-sikua.mp4" poster="img/gallery/sk/dispositivos-sikua-poster.webp" muted loop playsinline disablepictureinpicture preload="metadata" aria-label="Recorrido del sitio de Sikua Tours en monitor, laptop, tablet y celular"></video>
   </div>
+  </div><!-- /.cs-intro -->
 
   <!-- ===== Case study content ===== -->
   <div class="case-study">
@@ -1290,12 +1294,12 @@
     <div class="g-viewport">
       <div class="g-track">
         <figure class="g-item" data-gidx="1"><img class="g-img" src="img/gallery/sikua/g2.avif" alt="Casa cónica bribri bajo la Vía Láctea" width="1400" height="781" loading="lazy"></figure>
-        <figure class="g-item" data-gidx="6" style="--g-img-x:50%;--g-img-y:73.4%"><img class="g-img" src="img/gallery/sk/mockup-dispositivos-sikua.webp" alt="El sitio de Sikua Tours en monitor, laptop, tablet y celular" width="2880" height="2150" loading="lazy"></figure>
+        <figure class="g-item" data-gidx="6" style="--g-img-x:50%;--g-img-y:73.4%"><img class="g-img" src="img/gallery/sk/mockup-dispositivos-sikua.webp" alt="El sitio de Sikua Tours en monitor, laptop, tablet y celular" width="2880" height="2150" srcset="img/gallery/sk/mockup-dispositivos-sikua-1200.webp 1200w, img/gallery/sk/mockup-dispositivos-sikua.webp 1600w" sizes="100vw" loading="lazy"></figure>
         <figure class="g-item" data-gidx="7" style="--g-img-x:50%;--g-img-y:50%"><img class="g-img" src="img/gallery/sk/galeria/tarjetas-sikua.webp" alt="Tarjetas de presentación de Sikua Tours en verde, con el logo en relieve, sobre una mesa de madera con mazorcas de cacao" width="1600" height="893" loading="lazy"></figure>
-        <figure class="g-item" data-gidx="0" style="--g-img-x:50%;--g-img-y:38.1%"><img class="g-img" src="img/gallery/sk/galeria/foto-0-202612091548.webp" alt="Rancho Bribri iluminado bajo la Vía Láctea, cuadro final de la intro" width="2880" height="3840" loading="lazy"></figure>
+        <figure class="g-item" data-gidx="0" style="--g-img-x:50%;--g-img-y:38.1%"><img class="g-img" src="img/gallery/sk/galeria/foto-0-202612091548.webp" alt="Rancho Bribri iluminado bajo la Vía Láctea, cuadro final de la intro" width="2880" height="3840" srcset="img/gallery/sk/galeria/foto-0-202612091548-1200.webp 1200w, img/gallery/sk/galeria/foto-0-202612091548.webp 1600w" sizes="100vw" loading="lazy"></figure>
         <figure class="g-item" data-gidx="4"><img class="g-img" src="img/gallery/sikua/g7.avif" alt="Rana roja venenosa entre hojas secas" width="1400" height="781" loading="lazy"></figure>
-        <figure class="g-item" data-gidx="5" style="--g-img-x:50%;--g-img-y:51.2%"><img class="g-img" src="img/gallery/sk/galeria/foto-5-202612091552.webp" alt="Baño en un río de aguas claras en Sepecue" width="2880" height="3840" loading="lazy"></figure>
-        <figure class="g-item" data-gidx="2" style="--g-img-x:50%;--g-img-y:58.7%"><img class="g-img" src="img/gallery/sk/galeria/foto-2-202612091621.webp" alt="Caminata por la selva de Talamanca" width="2880" height="3840" loading="lazy"></figure>
+        <figure class="g-item" data-gidx="5" style="--g-img-x:50%;--g-img-y:51.2%"><img class="g-img" src="img/gallery/sk/galeria/foto-5-202612091552.webp" alt="Baño en un río de aguas claras en Sepecue" width="2880" height="3840" srcset="img/gallery/sk/galeria/foto-5-202612091552-1200.webp 1200w, img/gallery/sk/galeria/foto-5-202612091552.webp 1600w" sizes="100vw" loading="lazy"></figure>
+        <figure class="g-item" data-gidx="2" style="--g-img-x:50%;--g-img-y:58.7%"><img class="g-img" src="img/gallery/sk/galeria/foto-2-202612091621.webp" alt="Caminata por la selva de Talamanca" width="2880" height="3840" srcset="img/gallery/sk/galeria/foto-2-202612091621-1200.webp 1200w, img/gallery/sk/galeria/foto-2-202612091621.webp 1600w" sizes="100vw" loading="lazy"></figure>
         <figure class="g-item" data-gidx="3" style="--g-img-x:50%;--g-img-y:50%"><img class="g-img" src="img/gallery/sk/galeria/foto-3-202612091623.webp" alt="Sello de Sikua Tours sobre el verde de la marca" width="2880" height="1620" loading="lazy"></figure>
       </div>
     </div>
@@ -1468,7 +1472,7 @@ document.querySelectorAll('.yt-short').forEach(function(b){
       say('Convirtiendo…');
       toWebp(f).then(function(r){
         pending[fig.dataset.gidx]=r;
-        img.src=URL.createObjectURL(r.blob); img.width=r.w; img.height=r.h;
+        img.removeAttribute('srcset'); img.src=URL.createObjectURL(r.blob); img.width=r.w; img.height=r.h;
         say('Lista para guardar ('+Math.round(r.blob.size/1024)+' KB)'); refreshBtn();
       }).catch(function(){ say('No pude leer esa foto. Usa JPG, PNG o WebP.'); });
     });
@@ -1490,6 +1494,7 @@ document.querySelectorAll('.yt-short').forEach(function(b){
         var re=new RegExp('(<figure class="g-item" data-gidx="'+id+'"[^>]*>\\s*<img class="g-img" src=")[^"]*("[^>]*?width=")\\d+(" height=")\\d+');
         if(!re.test(html)) continue;
         html=html.replace(re,'$1'+DIR.join('/')+'/'+name+'$2'+r.w+'$3'+r.h);
+        html=html.replace(new RegExp('(<figure class="g-item" data-gidx="'+id+'"[^>]*>\\s*<img[^>]*?) srcset="[^"]*" sizes="[^"]*"'),'$1');
         done++;
       }
       for(var pid in posPending){
@@ -1539,6 +1544,10 @@ document.querySelectorAll('.yt-short').forEach(function(b){
   gsap.ticker.lagSmoothing(0);
   // --- fin Lenis ---
 
+  // En celular y tablet (cs-touch) el tapado de la intro lo hace CSS y la galería es un carrusel nativo.
+  const CS_TOUCH = document.documentElement.classList.contains('cs-touch');
+
+  if (!CS_TOUCH) {
   // Efecto "tapado": el frame de Dispositivos se pinea y cubre al frame del logo 3D
   // al hacer scroll, en vez de simplemente empujarlo hacia arriba.
   ScrollTrigger.create({
@@ -1614,11 +1623,12 @@ document.querySelectorAll('.yt-short').forEach(function(b){
       }, SETTLE_MS);
     });
   })();
+  }
 
 
   // Galería: sube y tapa el case study (el case study queda pineado al final).
   const galleryEl = document.getElementById("galeria");
-  ScrollTrigger.create({
+  if (!CS_TOUCH) ScrollTrigger.create({
     trigger: ".case-study",
     start: "bottom bottom",
     end: () => "+=" + galleryEl.offsetHeight,
@@ -1629,7 +1639,7 @@ document.querySelectorAll('.yt-short').forEach(function(b){
 
   // Scroll horizontal: con la galería ya encima, se fija y el scroll vertical
   // desplaza la cinta de imágenes hacia el lado. Al terminar, la página continúa.
-  (function(){
+  if (!CS_TOUCH) (function(){
     const track = galleryEl.querySelector(".g-track");
     const bar = galleryEl.querySelector(".g-progress i");
     const endBox = document.getElementById("g-end");
@@ -1784,6 +1794,7 @@ document.querySelectorAll('.yt-short').forEach(function(b){
 </script>
 <script>
   (function(){
+    if(document.documentElement.classList.contains('cs-touch')) return; // en celular y tablet lo maneja case-responsive.js
     var v=document.querySelector('#frame-dispositivos video'); if(!v||!('IntersectionObserver' in window)) return;
     new IntersectionObserver(function(e){ e[0].isIntersecting ? v.play().catch(function(){}) : v.pause(); },{threshold:.5}).observe(v);
   })();

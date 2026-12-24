@@ -70,3 +70,48 @@
 /* La galería usa el mismo encuadre en todos los anchos */
 .main .gallery-grid img[src*="gallery/drao/hero-main"],
 .main .gallery-grid img[src*="gallery/drao/dra-foto"]{object-position:50% 8%}
+
+/* ---------- Intro en celular y tablet: el siguiente bloque tapa al primero con CSS ---------- */
+.cs-intro{display:contents}
+.cs-touch .cs-intro{display:block}
+.cs-touch #frame-logo{position:sticky;top:68px;height:calc(100vh - 68px);height:calc(100svh - 68px);min-height:300px}
+.cs-touch #frame-dispositivos,.cs-touch #frame-escritorio{position:relative;z-index:3;min-height:0;box-shadow:0 -18px 40px rgba(0,0,0,.45)}
+.cs-touch #frame-dispositivos{height:auto;aspect-ratio:16/9;max-height:calc(100svh - 68px)}
+.cs-touch #frame-dispositivos video{object-fit:cover}
+.cs-touch #frame-escritorio{height:min(118vw,calc(100svh - 68px))}
+.cs-touch #frame-escritorio .escritorio-bg{display:none}
+@media (orientation:portrait){.cs-touch #frame-dispositivos{aspect-ratio:4/3}}
+
+/* Botón de reproducir / pausar */
+.cs-touch .cs-video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
+.cs-play{position:absolute;z-index:5;right:16px;bottom:16px;display:flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;color:#fff;background:rgba(15,18,10,.6);border:1px solid rgba(255,255,255,.35);border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cs-play svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cs-play .i-play{display:none;margin-left:3px}
+.cs-play.is-paused .i-play{display:block}
+.cs-play.is-paused .i-pause{display:none}
+.cs-play.is-paused{right:calc(50% - 36px);bottom:calc(50% - 36px);width:72px;height:72px}
+.cs-play.is-paused svg{width:30px;height:30px}
+.intro-copy.is-on ~ .cs-play.is-paused{bottom:calc(28% - 36px)}
+.cs-play:focus-visible,.cs-arrow:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* ---------- Galería en celular y tablet: una foto entera por vez, con flechas o deslizando ---------- */
+.cs-touch .case-study{padding-bottom:16px}
+.cs-touch .gallery-stage{height:auto;min-height:0;padding:18px 0 28px;scroll-margin-top:68px}
+.cs-touch .gallery-stage .g-badge{position:static;display:inline-flex;margin-left:16px;backdrop-filter:none}
+.cs-touch .cs-count{position:absolute;top:18px;right:20px;font-size:15px;line-height:36px;font-variant-numeric:tabular-nums;color:#fff;opacity:.85}
+.cs-touch .cs-gal{position:relative;margin-top:14px}
+.cs-touch .g-viewport{position:static;height:min(var(--g-h,133vw),calc(100vh - 220px));height:min(var(--g-h,133vw),calc(100svh - 220px));min-height:200px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cs-touch .g-viewport::-webkit-scrollbar{display:none}
+.cs-touch .g-track{will-change:auto}
+.cs-touch .g-item{flex-basis:100%;width:100%;scroll-snap-align:center;scroll-snap-stop:always}
+.cs-touch .g-track{width:100%}
+.cs-touch .gallery-stage .g-item img{object-fit:contain;object-position:center}
+.cs-arrow{position:absolute;top:50%;z-index:4;display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin-top:-24px;padding:0;color:#fff;background:rgba(15,18,10,.66);border:1px solid rgba(255,255,255,.35);border-radius:50%;cursor:pointer;transition:opacity .2s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.cs-arrow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cs-prev{left:12px}
+.cs-next{right:12px}
+.cs-arrow:disabled{opacity:.28;cursor:default}
+.cs-touch .gallery-stage .g-progress{position:static;margin:16px 16px 0}
+.cs-touch .gallery-stage .g-progress i{transition:width .25s ease}
+.cs-touch .gallery-stage .g-end{position:static;width:auto;max-width:none;transform:none;opacity:1;pointer-events:auto;justify-content:center;flex-wrap:wrap;margin:20px 16px 0}
+.cs-touch .gallery-stage .g-end .g-close{display:none}

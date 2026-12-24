@@ -484,6 +484,8 @@
   .g-bar button.save{ background:#C9A84C; color:#1a1406; border-color:#C9A84C; }
   .g-bar span{ font-size:11px; color:rgba(255,255,255,.75); }
 </style>
+<!-- cs-touch: celular y tablet. Ahí la intro y la galería usan scroll nativo, sin pines -->
+<script>if(matchMedia('(max-width:1180px),(hover:none) and (pointer:coarse)').matches)document.documentElement.classList.add('cs-touch')</script>
 <link rel="stylesheet" href="case-responsive.css">
 <script src="case-responsive.js" defer></script>
 </head>
@@ -507,6 +509,7 @@
     </nav>
   </header>
 
+  <div class="cs-intro">
   <div id="frame-logo">
     <div class="hero-shader-bg"><canvas id="heroShaderCanvas"></canvas></div>
     <script>
@@ -661,6 +664,7 @@ document.documentElement.style.setProperty('--shader-opacity', HERO_SHADER_CONFI
     <div class="escritorio-scrim"></div>
     <video id="escritorio-video" class="escritorio-fg" data-src="img/gallery/fu/sitioweb-fu1.mp4" poster="img/gallery/fu/sitioweb-fu1-poster.webp" preload="none" muted loop playsinline controls controlslist="nodownload noremoteplayback"></video>
   </div>
+  </div><!-- /.cs-intro -->
   <script>
     // Mantiene las dos copias del video sincronizadas en el tiempo.
     (function(){
@@ -668,14 +672,14 @@ document.documentElement.style.setProperty('--shader-opacity', HERO_SHADER_CONFI
       var bg = document.querySelector('.escritorio-bg');
       if (!fg || !bg) return;
       // El video (1,9 MB) se pide recién cuando la sección está a una pantalla de distancia.
-      function cargar(){ [bg, fg].forEach(function(v){ if (!v.src) { v.src = v.dataset.src; v.load(); } }); fg.play().catch(function(){}); }
+      function cargar(){ (document.documentElement.classList.contains('cs-touch') ? [fg] : [bg, fg]).forEach(function(v){ if (!v.src) { v.src = v.dataset.src; v.load(); } }); fg.play().catch(function(){}); }
       if ('IntersectionObserver' in window) {
         var io = new IntersectionObserver(function(e){ if (e[0].isIntersecting) { cargar(); io.disconnect(); } }, { rootMargin: '100% 0px' });
         io.observe(document.getElementById('frame-escritorio'));
       } else { cargar(); }
-      fg.addEventListener('play', function(){ bg.currentTime = fg.currentTime; bg.play().catch(function(){}); });
+      fg.addEventListener('play', function(){ if (!bg.src) return; bg.currentTime = fg.currentTime; bg.play().catch(function(){}); });
       fg.addEventListener('pause', function(){ bg.pause(); });
-      fg.addEventListener('seeked', function(){ bg.currentTime = fg.currentTime; });
+      fg.addEventListener('seeked', function(){ if (bg.src) bg.currentTime = fg.currentTime; });
     })();
   </script>
 
@@ -1092,6 +1096,10 @@ document.documentElement.style.setProperty('--shader-opacity', HERO_SHADER_CONFI
   gsap.ticker.lagSmoothing(0);
   // --- fin Lenis ---
 
+  // En celular y tablet (cs-touch) el tapado de la intro lo hace CSS y la galería es un carrusel nativo.
+  const CS_TOUCH = document.documentElement.classList.contains('cs-touch');
+
+  if (!CS_TOUCH) {
   // Efecto "tapado": el frame de Escritorio se pinea y cubre al frame del logo 3D
   // al hacer scroll, en vez de simplemente empujarlo hacia arriba.
   ScrollTrigger.create({
@@ -1167,11 +1175,12 @@ document.documentElement.style.setProperty('--shader-opacity', HERO_SHADER_CONFI
       }, SETTLE_MS);
     });
   })();
+  }
 
 
   // Galería: sube y tapa el case study (el case study queda pineado al final).
   const galleryEl = document.getElementById("galeria");
-  ScrollTrigger.create({
+  if (!CS_TOUCH) ScrollTrigger.create({
     trigger: ".case-study",
     start: "bottom bottom",
     end: () => "+=" + galleryEl.offsetHeight,
@@ -1182,7 +1191,7 @@ document.documentElement.style.setProperty('--shader-opacity', HERO_SHADER_CONFI
 
   // Scroll horizontal: con la galería ya encima, se fija y el scroll vertical
   // desplaza la cinta de imágenes hacia el lado. Al terminar, la página continúa.
-  (function(){
+  if (!CS_TOUCH) (function(){
     const track = galleryEl.querySelector(".g-track");
     const bar = galleryEl.querySelector(".g-progress i");
     const endBox = document.getElementById("g-end");
