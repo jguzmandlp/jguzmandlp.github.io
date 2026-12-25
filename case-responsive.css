@@ -89,6 +89,9 @@
 .cs-play .i-play{display:none;margin-left:3px}
 .cs-play.is-paused .i-play{display:block}
 .cs-play.is-paused .i-pause{display:none}
+.cs-play .i-replay{display:none}
+.cs-play.is-ended .i-replay{display:block}
+.cs-play.is-ended .i-pause{display:none}
 .cs-play.is-paused{right:calc(50% - 36px);bottom:calc(50% - 36px);width:72px;height:72px}
 .cs-play.is-paused svg{width:30px;height:30px}
 .intro-copy.is-on ~ .cs-play.is-paused{bottom:calc(28% - 36px)}

@@ -278,5 +278,6 @@ window.CASE_EN = {
 "Fragancia Urbana en pantalla, laptop, tablet y celular": "Fragancia Urbana on screen, laptop, tablet and phone",
 "Bolsa de Fragancia Urbana": "Fragancia Urbana bag",
 "Portada de Facebook de Fragancia Urbana": "Fragancia Urbana Facebook cover",
-"Pareja con perfumes de Fragancia Urbana": "Couple with Fragancia Urbana perfumes"
+"Pareja con perfumes de Fragancia Urbana": "Couple with Fragancia Urbana perfumes",
+"Una pareja disfruta su perfume y aparece el logo de Fragancia Urbana": "A couple enjoys their perfume and the Fragancia Urbana logo appears"
 };

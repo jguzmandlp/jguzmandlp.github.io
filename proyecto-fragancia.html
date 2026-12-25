@@ -63,45 +63,15 @@
   .nav-links a.btn-nav{ background:var(--blue); color:#fff !important; font-weight:600; }
   .nav-links a.btn-nav:hover{ opacity:.92; background:var(--blue); }
 
-  /* ---------- Frame 1: logo 3D (1440x1024) ---------- */
+  /* ---------- Frame 1: video de intro (6 s, termina en el logo) ---------- */
   #frame-logo{
     position:relative;
     width:100%; height:calc(100vh - 68px); min-height:640px;
     overflow:hidden;
-    background:#0D0B09;
+    background:#000;
     z-index:1;
   }
-  .hero-shader-bg{ position:absolute; inset:0; z-index:1; overflow:hidden; pointer-events:none; opacity:var(--shader-opacity, 0.55); }
-  #shader-bar{
-    position:absolute; left:16px; bottom:16px; z-index:5;
-    display:flex; align-items:center; gap:10px;
-    background:rgba(17,24,39,.78); backdrop-filter:blur(6px);
-    border:1px solid rgba(255,255,255,.12); border-radius:12px;
-    padding:8px 12px; font-family:'Geist',sans-serif; font-size:12px; color:#fff;
-  }
-  #shader-bar label{ display:flex; align-items:center; gap:6px; white-space:nowrap; }
-  #shader-bar input[type=color]{ width:28px; height:28px; border:none; border-radius:6px; background:none; padding:0; cursor:pointer; }
-  #shader-bar input[type=range]{ width:80px; }
-  #shader-bar button{
-    background:#C9A84C; color:#1e1708; border:none; border-radius:8px;
-    padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit;
-  }
-  #shader-bar button:hover{ opacity:.9; }
-  .hero-shader-bg canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
-  #stage{ position:absolute; inset:0; z-index:2; }
-  #stage canvas{ display:block; width:100%; height:100%; }
-  #loading{
-    position:absolute; inset:0; z-index:3; display:flex; align-items:center; justify-content:center;
-    color:#fff; font-size:14px; font-family:'Geist',sans-serif; opacity:0.85; transition:opacity .3s;
-    pointer-events:none;
-  }
-  #frame-logo-tagline{
-    position:absolute; left:50%; bottom:14%; transform:translateX(-50%);
-    z-index:4; pointer-events:none;
-    font-family:'Geist',sans-serif; font-size:12px; font-weight:600;
-    letter-spacing:0.12em; text-transform:uppercase; color:var(--gray);
-    white-space:nowrap;
-  }
+  #frame-logo .intro-video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1; }
 
   /* ---------- Frame 2: Escritorio — video navegando el sitio real ---------- */
   #frame-escritorio{
@@ -511,149 +481,24 @@
 
   <div class="cs-intro">
   <div id="frame-logo">
-    <div class="hero-shader-bg"><canvas id="heroShaderCanvas"></canvas></div>
+    <video class="intro-video" data-once muted playsinline preload="auto" aria-label="Una pareja disfruta su perfume y aparece el logo de Fragancia Urbana" tabindex="-1"></video>
     <script>
-// ---- Hero shader background: EDITA ESTOS PARÁMETROS A GUSTO ----
-const HERO_SHADER_CONFIG = {
-  color: '#C9A84C',   // color del shader en hex. Cambia este valor y listo.
-  opacity: 0.03,       // 0 = invisible, 1 = opacidad total. También puedes tocar --shader-opacity en el CSS.
-  scale: 0.5,          // tamaño de las ondas: más bajo = ondas más grandes/zoom, más alto = más chicas
-  speed: 1.0,           // velocidad de la animación
-};
-function heroShaderHexToRGB(hex){
-  const h = hex.replace('#', '');
-  const r = parseInt(h.substring(0,2), 16) / 255;
-  const g = parseInt(h.substring(2,4), 16) / 255;
-  const b = parseInt(h.substring(4,6), 16) / 255;
-  return [r, g, b];
-}
-const HERO_SHADER_SAVE_KEY = 'fu-case-study-hero-shader-config';
-
-HERO_SHADER_CONFIG.colorRGB = heroShaderHexToRGB(HERO_SHADER_CONFIG.color);
-document.documentElement.style.setProperty('--shader-opacity', HERO_SHADER_CONFIG.opacity);
-
-
-// ---- Hero shader background (plain WebGL2 canvas, no third-party element) ----
-(function initHeroShader(){
-  const canvas = document.getElementById('heroShaderCanvas');
-  if (!canvas) return;
-  const gl = canvas.getContext('webgl2');
-  if (!gl) { console.warn('[hero-shader] WebGL2 no disponible, se omite el fondo.'); return; }
-
-  const vertSrc = `#version 300 es
-  in vec2 a_pos;
-  void main(){ gl_Position = vec4(a_pos, 0.0, 1.0); }`;
-
-  const fragSrc = `#version 300 es
-  precision highp float;
-  out vec4 glFragColor;
-  uniform vec2 u_resolution;
-  uniform float u_time;
-  uniform vec3 u_color;
-  uniform float u_scale;
-  uniform float u_speed;
-  void main() {
-    vec2 st = gl_FragCoord.xy/u_resolution.xy;
-    float mr = min(u_resolution.x, u_resolution.y);
-    vec2 uv = (st.xy * 2.0 - 1.0) * u_resolution.xy / mr;
-    uv *= (1.0-u_scale) * 2.;
-    float d = -u_time * 0.5 * u_speed;
-    float a = 0.0;
-    for (float i = 0.0; i < 8.0; ++i) {
-      a += cos(i - d - a * uv.x);
-      d += sin(uv.y * i + a);
-    }
-    d += u_time * 0.5 * u_speed;
-    // Fondo negro con destellos dorados: en vez de modular un arcoiris plano,
-    // el mismo patron se usa como mascara de brillo sobre negro puro.
-    float pattern = cos(d) * 0.5 + cos(a) * 0.5;
-    float glow = pow(clamp(pattern, 0.0, 1.0), 5.0);
-    float sparkle = pow(clamp(cos(d * 1.7 + a) * 0.5 + 0.5, 0.0, 1.0), 10.0);
-    vec3 col = u_color * (glow * 0.8 + sparkle * 1.4);
-    glFragColor = vec4(col, 1.0);
-  }`;
-
-  function compile(type, src){
-    const sh = gl.createShader(type);
-    gl.shaderSource(sh, src);
-    gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)){
-      console.error('[hero-shader] error de compilación:', gl.getShaderInfoLog(sh));
-      gl.deleteShader(sh);
-      return null;
-    }
-    return sh;
-  }
-
-  const vs = compile(gl.VERTEX_SHADER, vertSrc);
-  const fs = compile(gl.FRAGMENT_SHADER, fragSrc);
-  if (!vs || !fs) return;
-
-  const prog = gl.createProgram();
-  gl.attachShader(prog, vs);
-  gl.attachShader(prog, fs);
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)){
-    console.error('[hero-shader] error de link:', gl.getProgramInfoLog(prog));
-    return;
-  }
-
-  const posBuf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
-  const aPos = gl.getAttribLocation(prog, 'a_pos');
-
-  const vao = gl.createVertexArray();
-  gl.bindVertexArray(vao);
-  gl.enableVertexAttribArray(aPos);
-  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-
-  const uRes   = gl.getUniformLocation(prog, 'u_resolution');
-  const uTime  = gl.getUniformLocation(prog, 'u_time');
-  const uColor = gl.getUniformLocation(prog, 'u_color');
-  const uScale = gl.getUniformLocation(prog, 'u_scale');
-  const uSpeed = gl.getUniformLocation(prog, 'u_speed');
-
-
-  function resize(){
-    const rect = canvas.parentElement.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width  = Math.max(1, Math.round(rect.width  * dpr));
-    canvas.height = Math.max(1, Math.round(rect.height * dpr));
-    gl.viewport(0, 0, canvas.width, canvas.height);
-  }
-  window.addEventListener('resize', resize);
-  resize();
-
-  let raf = null;
-  const start = performance.now();
-  function frame(now){
-    const t = (now - start) / 1000;
-    gl.useProgram(prog);
-    gl.bindVertexArray(vao);
-    gl.uniform2f(uRes, canvas.width, canvas.height);
-    gl.uniform1f(uTime, t);
-    gl.uniform3fv(uColor, HERO_SHADER_CONFIG.colorRGB);
-    gl.uniform1f(uScale, HERO_SHADER_CONFIG.scale);
-    gl.uniform1f(uSpeed, HERO_SHADER_CONFIG.speed);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    raf = requestAnimationFrame(frame);
-  }
-  raf = requestAnimationFrame(frame);
-
-  // Pause when off-screen to save battery, resume on view
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) { if (!raf) raf = requestAnimationFrame(frame); }
-      else { if (raf) { cancelAnimationFrame(raf); raf = null; } }
-    });
-  }, { threshold: 0.01 });
-  io.observe(canvas);
-})();
+    // Dos versiones del mismo video: horizontal, y vertical para celular y iPad de pie.
+    (function(){
+      var v = document.querySelector('#frame-logo .intro-video'), mq = matchMedia('(max-aspect-ratio: 11/10)');
+      function set(){
+        var f = 'img/gallery/fu/intro-fu' + (mq.matches ? '-vertical' : '');
+        v.poster = f + '-poster.webp'; v.src = f + '.mp4';
+      }
+      set();
+      // Al girar el equipo cambia la version; si ya habia terminado, queda en el logo.
+      mq.addEventListener('change', function(){
+        var fin = v.ended, on = !v.paused; set();
+        if (fin) v.addEventListener('loadedmetadata', function(){ v.currentTime = v.duration; }, { once: true });
+        else if (on) v.play().catch(function(){});
+      });
+    })();
     </script>
-    <div id="stage"></div>
-    <div id="loading">Cargando modelo…</div>
-    <div id="frame-logo-tagline"></div>
   </div>
 
   <!-- ===== Frame 2 — Escritorio: grabación navegando fraganciaurbanacr.com =====
@@ -1100,7 +945,7 @@ document.documentElement.style.setProperty('--shader-opacity', HERO_SHADER_CONFI
   const CS_TOUCH = document.documentElement.classList.contains('cs-touch');
 
   if (!CS_TOUCH) {
-  // Efecto "tapado": el frame de Escritorio se pinea y cubre al frame del logo 3D
+  // Efecto "tapado": el frame de Escritorio se pinea y cubre al video de intro
   // al hacer scroll, en vez de simplemente empujarlo hacia arriba.
   ScrollTrigger.create({
     trigger: "#frame-logo",
@@ -1271,318 +1116,19 @@ document.documentElement.style.setProperty('--shader-opacity', HERO_SHADER_CONFI
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const stage = document.getElementById('stage');
-const loadingEl = document.getElementById('loading');
-
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(38, 1440/1024, 0.01, 100);
-const camDir = new THREE.Vector3(0, 0, 1); // vista totalmente frontal al abrir
-camera.position.copy(camDir);
-camera.lookAt(0, 0, 0);
-let modelRadius = 0;
-function frameModel(){
-  if (!modelRadius) return;
-  const vFov = camera.fov * Math.PI / 180;
-  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
-  const distV = modelRadius / Math.sin(vFov / 2);
-  const distH = modelRadius / Math.sin(hFov / 2);
-  const dist = Math.max(distV, distH) * 1.35;
-  camera.position.copy(camDir).multiplyScalar(dist);
-  camera.lookAt(0, 0, 0);
-  if (typeof controls !== 'undefined') controls.update();
-}
-
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 3.0;
-stage.appendChild(renderer.domElement);
-
-// Ambiente tipo "World" de Blender: una sala procedural envolvente que da
-// reflejos e iluminación realista al material, sin que se vea ningún objeto.
-const pmremGenerator = new THREE.PMREMGenerator(renderer);
-pmremGenerator.compileEquirectangularShader();
-
-// Genera un environment map equirectangular procedural (gradiente vertical),
-// igual de válido que un HDRI para iluminar y dar reflejos al material.
-function makeEquirectGradient(colorTop, colorMid, colorBottom){
-  const c = document.createElement('canvas');
-  c.width = 512; c.height = 256;
-  const ctx = c.getContext('2d');
-  const g = ctx.createLinearGradient(0, 0, 0, 256);
-  g.addColorStop(0, colorTop);
-  g.addColorStop(0.55, colorMid);
-  g.addColorStop(1, colorBottom);
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 512, 256);
-  const tex = new THREE.CanvasTexture(c);
-  tex.mapping = THREE.EquirectangularReflectionMapping;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-let currentEnvRT = null;
-function setEnvironment(envDef){
-  const rawTex = envDef.type === 'room'
-    ? new RoomEnvironment()
-    : makeEquirectGradient(envDef.top, envDef.mid, envDef.bottom);
-
-  const rt = envDef.type === 'room'
-    ? pmremGenerator.fromScene(rawTex, 0.04)
-    : pmremGenerator.fromEquirectangular(rawTex);
-
-  scene.environment = rt.texture;
-  scene.background = null; // mantener el canvas transparente para que se vea el shader del fondo
-
-  if (currentEnvRT) currentEnvRT.dispose();
-  currentEnvRT = rt;
-  if (envDef.type !== 'room') rawTex.dispose();
-}
-
-const ENV_PRESETS = {
-  estudio:  { type: 'room' },
-  azul:     { type: 'gradient', top: '#284a8f', mid: '#3960a9', bottom: '#0f2d6b' },
-  claro:    { type: 'gradient', top: '#ffffff', mid: '#dbe4f2', bottom: '#aebedb' },
-  oscuro:   { type: 'gradient', top: '#1a2333', mid: '#0d1420', bottom: '#000000' },
-  atardecer:{ type: 'gradient', top: '#ffb199', mid: '#ff6a88', bottom: '#4a3b8f' },
-};
-
-const SAVE_KEY = 'fu-case-study-logo-3d-prefs';
-function loadSavedPrefs(){
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch (e) { return null; }
-}
-const savedPrefs = null; // versión final: sin preferencias guardadas en el navegador
-if (savedPrefs && savedPrefs.env) {
-  if (savedPrefs.env === 'personalizado') {
-    setEnvironment({ type: 'gradient', top: shadeHex(savedPrefs.color, 60), mid: savedPrefs.color, bottom: shadeHex(savedPrefs.color, -80) });
-  } else if (ENV_PRESETS[savedPrefs.env]) {
-    setEnvironment(ENV_PRESETS[savedPrefs.env]);
-  } else {
-    setEnvironment(ENV_PRESETS.estudio);
-  }
-} else {
-  setEnvironment(ENV_PRESETS.estudio);
-}
-
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 0, 0);
-controls.enableDamping = true;
-controls.dampingFactor = 0.08;
-controls.enablePan = false;
-controls.enableZoom = false; // evita que la rueda del mouse quede atrapada por el canvas y bloquee el scroll de la página
-controls.minDistance = 0.15;
-controls.maxDistance = 3;
-controls.update();
-
-function resize(){
-  const w = stage.clientWidth, h = stage.clientHeight;
-  renderer.setSize(w, h, false);
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
-  frameModel();
-}
-new ResizeObserver(resize).observe(stage);
-
-// Lights — identico al logo del nav (mismo objeto, mismo material, misma luz)
-const ambient = new THREE.AmbientLight(0xFFD700, 4);
-scene.add(ambient);
-
-const key = new THREE.DirectionalLight(0xFFCC44, 10);
-key.position.set(1, 2, 3);
-scene.add(key);
-
-const fill = new THREE.DirectionalLight(0xffaa30, 4);
-fill.position.set(-2, 1, 2);
-scene.add(fill);
-
-const rim = new THREE.DirectionalLight(0xffffff, 2);
-rim.position.set(0, -1, -2);
-scene.add(rim);
-
-const frontPoint = new THREE.PointLight(0xFFD700, 15, 0);
-frontPoint.position.set(0, 0, 0.5);
-scene.add(frontPoint);
-
-// Background: brand blue gradient, baked
-function makeGradientTexture(colorTop, colorBottom){
-  const c = document.createElement('canvas');
-  c.width = 8; c.height = 256;
-  const ctx = c.getContext('2d');
-  const g = ctx.createLinearGradient(0,0,0,256);
-  g.addColorStop(0, colorTop);
-  g.addColorStop(1, colorBottom);
-  ctx.fillStyle = g;
-  ctx.fillRect(0,0,8,256);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-function shade(hex, amt){
-  const n = parseInt(hex.slice(1), 16);
-  let r = (n >> 16) + amt, g = ((n >> 8) & 0xff) + amt, b = (n & 0xff) + amt;
-  r = Math.max(0, Math.min(255, r));
-  g = Math.max(0, Math.min(255, g));
-  b = Math.max(0, Math.min(255, b));
-  return '#' + (0x1000000 + r*0x10000 + g*0x100 + b).toString(16).slice(1);
-}
-
-// Materials placeholders (assigned once model loads, matched by Blender export names)
-const BODY_COLOR = '#FFB300';
-const LETTER_COLOR = '#FFD966';
-const ACCENT_COLOR = '#FFB300';
-const METAL = 1.0;
-const ROUGH = 0.03;
-
-const loader = new GLTFLoader();
-let modelRoot = null;
-let baseScale = 1;
-
-// Tamaño del ícono "SD" por separado de la tipografía (no toca posición ni material,
-// solo escala las 3 mallas del ícono alrededor de su propio origen).
-const ICON_MESH_NAMES = new Set(['Curve', 'Curve.001', 'Curve.002']);
-const iconMeshes = [];
-let iconScale = 1;
-function applyIconScale(){
-  iconMeshes.forEach((m) => m.scale.setScalar(iconScale));
-}
-const modelPivot = new THREE.Group();
-scene.add(modelPivot);
-
-let currentScale = (savedPrefs && savedPrefs.scale) ? parseFloat(savedPrefs.scale) : 1;
-function applyScale(){
-  if (!modelRoot) return;
-  // Escalar el pivot (no modelRoot) para que el recentrado se escale junto con el
-  // modelo y el centro visual no se desplace al cambiar el tamaño.
-  modelPivot.scale.set(currentScale, currentScale, currentScale);
-}
-
-
-function shadeHex(hex, amt){
-  const n = parseInt(hex.slice(1), 16);
-  let r = (n >> 16) + amt, g = ((n >> 8) & 0xff) + amt, b = (n & 0xff) + amt;
-  r = Math.max(0, Math.min(255, r));
-  g = Math.max(0, Math.min(255, g));
-  b = Math.max(0, Math.min(255, b));
-  return '#' + (0x1000000 + r * 0x10000 + g * 0x100 + b).toString(16).slice(1);
-}
-
-// Entorno ya definido arriba vía savedPrefs; sin panel visible de ajuste.
-
-const MODEL_B64 = window.FU_MODEL_B64;
-const NAV_MODEL_B64 = window.FU_NAV_MODEL_B64;
 function b64ToArrayBuffer(b64){
   const binStr = atob(b64);
-  const len = binStr.length;
-  const bytes = new Uint8Array(len);
-  for (let i = 0; i < len; i++) bytes[i] = binStr.charCodeAt(i);
+  const bytes = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
   return bytes.buffer;
 }
-loader.parse(b64ToArrayBuffer(MODEL_B64), '', (gltf) => {
-  modelRoot = gltf.scene;
-
-  const box = new THREE.Box3().setFromObject(modelRoot);
-  const center = new THREE.Vector3();
-  box.getCenter(center);
-  modelRoot.position.x -= center.x;
-  modelRoot.position.y -= center.y;
-  modelRoot.position.z -= center.z;
-
-  modelRoot.traverse((child) => {
-    if (child.isMesh) {
-      child.castShadow = false;
-      child.receiveShadow = false;
-      if (ICON_MESH_NAMES.has(child.name)) {
-        iconMeshes.push(child);
-      }
-      const mats = Array.isArray(child.material) ? child.material : [child.material];
-      mats.forEach((m) => {
-        if (!m) return;
-        m.envMapIntensity = 3.0;
-        const name = (m.name || '').toLowerCase();
-        const childName = (child.name || '').toLowerCase();
-        if (name.includes('sd_white') || name.includes('white') || name.includes('texto') || childName.includes('texto')) {
-          m.color.set('#FFFFFF');
-          m.metalness = 0.0;
-          m.roughness = 0.4;
-        } else if (name.includes('sd_accentblue')) {
-          m.color.set(ACCENT_COLOR);
-          m.metalness = METAL;
-          m.roughness = ROUGH;
-        } else {
-          m.color.set(BODY_COLOR);
-          m.metalness = METAL;
-          m.roughness = ROUGH;
-        }
-      });
-    }
-  });
-
-  modelPivot.add(modelRoot);
-  baseScale = modelRoot.scale.x;
-  const sphere = new THREE.Sphere();
-  box.getBoundingSphere(sphere);
-  modelRadius = sphere.radius;
-  frontPoint.position.set(0, 0, modelRadius * 2.4);
-  frontPoint.distance = modelRadius * 10;
-  applyScale();
-  applyIconScale();
-  loadingEl.style.opacity = '0';
-  setTimeout(() => loadingEl.style.display = 'none', 300);
-  resize();
-}, undefined, (err) => {
-  loadingEl.textContent = 'No se pudo cargar el modelo.';
-  console.error(err);
-});
-
-/* ---- Efecto "3D transform on pointer move" (GSAP quickTo) ----
-   Adaptado de https://codepen.io/GreenSock/pen/qBzaNQy
-   El cursor inclina el logo (±15°) y lo desplaza levemente (parallax).
-   Se suma a la flotación idle de animate(). */
-const follow = { rx: 0, ry: 0, x: 0, y: 0 };
-const TILT = 15 * Math.PI / 180;
-const opts = { duration: 0.6, ease: 'power3' };
-const qRX = gsap.quickTo(follow, 'rx', opts);
-const qRY = gsap.quickTo(follow, 'ry', opts);
-const qX  = gsap.quickTo(follow, 'x', opts);
-const qY  = gsap.quickTo(follow, 'y', opts);
-
-const frameLogoEl = document.getElementById('frame-logo');
-frameLogoEl.addEventListener('pointermove', (e) => {
-  const r = frameLogoEl.getBoundingClientRect();
-  const nx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-  const ny = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
-  const shift = (modelRadius || 1) * 0.08;
-  qRX(gsap.utils.interpolate(-TILT, TILT, ny));
-  qRY(gsap.utils.interpolate(-TILT, TILT, nx));
-  qX(gsap.utils.interpolate(-shift, shift, nx));
-  qY(gsap.utils.interpolate(shift, -shift, ny));
-});
-frameLogoEl.addEventListener('pointerleave', () => { qRX(0); qRY(0); qX(0); qY(0); });
-
-const clock = new THREE.Clock();
-function animate(){
-  requestAnimationFrame(animate);
-  const t = clock.getElapsedTime();
-  if (modelRoot) {
-    modelPivot.position.x = follow.x;
-    modelPivot.position.y = Math.sin(t * 1.1) * 0.006 + follow.y;
-    modelPivot.rotation.x = follow.rx;
-    const idle = Math.min(1, t / 3); // el balanceo entra suave: arranca frontal
-    modelPivot.rotation.y = Math.sin(t * 0.4) * 0.25 * idle + follow.ry;
-  }
-  controls.update();
-  renderer.render(scene, camera);
-}
-animate();
-resize();
+const NAV_MODEL_B64 = window.FU_NAV_MODEL_B64;
+const BODY_COLOR = '#FFB300';
+const LETTER_COLOR = '#FFD966';
+const METAL = 1.0;
+const ROUGH = 0.03;
 
 /* ---- Logo 3D del nav — gira con el scroll, igual que en fraganciaurbanacr.com ---- */
 (function initNavLogo(){

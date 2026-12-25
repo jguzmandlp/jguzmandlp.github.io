@@ -79,17 +79,20 @@
     });
 
     function player(box, v) {
-      var p = { blocked: false, visible: false, stopped: false };
+      var once = v.hasAttribute('data-once'); // corre una vez y se queda en el ultimo cuadro
+      var p = { blocked: false, visible: false, stopped: once && window.matchMedia('(prefers-reduced-motion: reduce)').matches };
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'cs-play';
-      b.innerHTML = '<svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>';
+      b.innerHTML = '<svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><svg class="i-replay" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4.5v4h4"/></svg>';
       v.classList.add('cs-video');
       v.removeAttribute('autoplay');
       box.appendChild(b);
       p.paint = function () {
         var off = p.stopped || p.blocked;
         b.classList.toggle('is-paused', off);
+        b.classList.toggle('is-ended', once && v.ended && !off);
+        if (once && v.ended && !off) { b.setAttribute('aria-label', es() ? 'Repetir video' : 'Replay video'); return; }
         b.setAttribute('aria-label', es() ? (off ? 'Reproducir video' : 'Pausar video') : (off ? 'Play video' : 'Pause video'));
       };
       p.play = function () {
@@ -98,10 +101,12 @@
           if (e.name === 'NotAllowedError') { p.blocked = true; p.paint(); }
         });
       };
-      p.sync = function () { if (p.visible && !p.stopped) p.play(); else v.pause(); };
+      p.sync = function () { if (p.visible && !p.stopped) { if (!(once && v.ended)) p.play(); } else v.pause(); };
+      if (once) ['ended', 'play', 'seeked'].forEach(function (ev) { v.addEventListener(ev, function () { setTimeout(p.paint, 60); }); });
       // Un toque en cualquier parte del bloque reproduce o pausa
       box.addEventListener('click', function () {
-        if (p.stopped || p.blocked) {
+        if (once && v.ended && !p.stopped) { v.currentTime = 0; p.play(); }
+        else if (p.stopped || p.blocked) {
           p.stopped = false;
           p.play();
           players.forEach(function (o) { if (o !== p) { o.play(); o.sync(); } });
