@@ -1,4 +1,4 @@
-/* Casos de estudio en celular y tablet. Todo vive bajo 1180px: el escritorio no cambia. */
+/* Casos de estudio: celular y tablet (bajo 1180px o .cs-touch), más los controles de video y galería de todos los tamaños. */
 .cs-burger,.cs-hint{display:none}
 
 @media (max-width:1180px){
@@ -82,8 +82,8 @@
 .cs-touch #frame-escritorio .escritorio-bg{display:none}
 @media (orientation:portrait){.cs-touch #frame-dispositivos{aspect-ratio:4/3}}
 
-/* Botón de reproducir / pausar */
-.cs-touch .cs-video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
+/* Botón de reproducir / pausar (todos los tamaños) */
+.cs-video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
 .cs-play{position:absolute;z-index:5;right:16px;bottom:16px;display:flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;color:#fff;background:rgba(15,18,10,.6);border:1px solid rgba(255,255,255,.35);border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cs-play svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .cs-play .i-play{display:none;margin-left:3px}
@@ -94,11 +94,22 @@
 .intro-copy.is-on ~ .cs-play.is-paused{bottom:calc(28% - 36px)}
 .cs-play:focus-visible,.cs-arrow:focus-visible{outline:2px solid #fff;outline-offset:3px}
 
+/* ---------- Galería: flechas y contador (todos los tamaños) ---------- */
+.cs-count{position:absolute;top:20px;right:clamp(20px,4vw,64px);z-index:4;padding:0 14px;font-size:15px;line-height:36px;font-variant-numeric:tabular-nums;color:#fff;background:rgba(15,18,10,.66);border-radius:999px;pointer-events:none}
+.cs-play,.cs-arrow{transition:background-color .2s,opacity .2s}
+@media (hover:hover){.cs-play:hover,.cs-arrow:hover:not(:disabled){background:rgba(15,18,10,.9)}}
+@media (min-width:1181px){
+  html:not(.cs-touch) .cs-arrow{width:56px;height:56px;margin-top:-28px}
+  html:not(.cs-touch) .cs-prev{left:clamp(20px,4vw,64px)}
+  html:not(.cs-touch) .cs-next{right:clamp(20px,4vw,64px)}
+  html:not(.cs-touch) .cs-play:not(.is-paused){right:clamp(20px,4vw,64px);bottom:28px}
+}
+
 /* ---------- Galería en celular y tablet: una foto entera por vez, con flechas o deslizando ---------- */
 .cs-touch .case-study{padding-bottom:16px}
 .cs-touch .gallery-stage{height:auto;min-height:0;padding:18px 0 28px;scroll-margin-top:68px}
 .cs-touch .gallery-stage .g-badge{position:static;display:inline-flex;margin-left:16px;backdrop-filter:none}
-.cs-touch .cs-count{position:absolute;top:18px;right:20px;font-size:15px;line-height:36px;font-variant-numeric:tabular-nums;color:#fff;opacity:.85}
+.cs-touch .cs-count{top:18px;right:20px;padding:0;background:none;opacity:.85}
 .cs-touch .cs-gal{position:relative;margin-top:14px}
 .cs-touch .g-viewport{position:static;height:min(var(--g-h,133vw),calc(100vh - 220px));height:min(var(--g-h,133vw),calc(100svh - 220px));min-height:200px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .cs-touch .g-viewport::-webkit-scrollbar{display:none}
@@ -106,7 +117,7 @@
 .cs-touch .g-item{flex-basis:100%;width:100%;scroll-snap-align:center;scroll-snap-stop:always}
 .cs-touch .g-track{width:100%}
 .cs-touch .gallery-stage .g-item img{object-fit:contain;object-position:center}
-.cs-arrow{position:absolute;top:50%;z-index:4;display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin-top:-24px;padding:0;color:#fff;background:rgba(15,18,10,.66);border:1px solid rgba(255,255,255,.35);border-radius:50%;cursor:pointer;transition:opacity .2s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.cs-arrow{position:absolute;top:50%;z-index:4;display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin-top:-24px;padding:0;color:#fff;background:rgba(15,18,10,.66);border:1px solid rgba(255,255,255,.35);border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .cs-arrow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .cs-prev{left:12px}
 .cs-next{right:12px}

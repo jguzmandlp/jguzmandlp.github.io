@@ -63,7 +63,9 @@
     });
     hints.forEach(function (h) { io.observe(h.nextElementSibling); });
   }
-  if (document.documentElement.classList.contains('cs-touch')) { intro(); gallery(); }
+  var touch = document.documentElement.classList.contains('cs-touch');
+  intro();
+  gallery();
 
   /* Intro: botón de reproducir/pausar. iOS bloquea la reproducción automática en modo de ahorro
      de batería: en ese caso queda el botón grande y un toque activa los dos videos. */
@@ -113,7 +115,9 @@
     new MutationObserver(function () { players.forEach(function (p) { p.paint(); }); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
 
-  /* Galería: carrusel nativo. Cada flecha o deslizada avanza exactamente una foto. */
+  /* Galería: cada flecha avanza exactamente una foto.
+     Celular y tablet: carrusel nativo que se desliza con el dedo.
+     Escritorio: la cinta sigue moviéndose con el scroll y las flechas llevan a la foto exacta. */
   function gallery() {
     var sec = document.getElementById('galeria');
     var view = sec && sec.querySelector('.g-viewport');
@@ -121,10 +125,13 @@
     var items = [].slice.call(view.querySelectorAll('.g-item'));
     var bar = sec.querySelector('.g-progress i');
     var end = document.getElementById('g-end');
-    var gal = document.createElement('div');
-    gal.className = 'cs-gal';
-    view.before(gal);
-    gal.appendChild(view);
+    var gal = sec;
+    if (touch) {
+      gal = document.createElement('div');
+      gal.className = 'cs-gal';
+      view.before(gal);
+      gal.appendChild(view);
+    }
     var count = document.createElement('span');
     count.className = 'cs-count';
     sec.appendChild(count);
@@ -137,13 +144,10 @@
       return b;
     };
     var prev = arrow('cs-prev', 'M15 5l-7 7 7 7'), next = arrow('cs-next', 'M9 5l7 7-7 7');
-    // Alto según la foto más vertical: si todas son horizontales, no sobra fondo
-    var tall = Math.max.apply(null, items.map(function (f) { var im = f.querySelector('img'); return im ? im.getAttribute('height') / im.getAttribute('width') || 0 : 0; }));
-    if (tall) view.style.setProperty('--g-h', Math.min(133, tall * 100).toFixed(1) + 'vw');
     var idx = 0, goal = 0;
     var paint = function () {
       count.textContent = (idx + 1) + ' / ' + items.length;
-      bar.style.width = (idx + 1) / items.length * 100 + '%';
+      if (touch) bar.style.width = (idx + 1) / items.length * 100 + '%';
       prev.disabled = idx === 0;
       next.disabled = idx === items.length - 1;
       prev.setAttribute('aria-label', es() ? 'Foto anterior' : 'Previous photo');
@@ -152,30 +156,47 @@
     var near = function () { // las fotos vecinas se cargan antes de llegar a ellas
       [idx, idx + 1, idx - 1].forEach(function (i) { var im = items[i] && items[i].querySelector('img'); if (im) im.loading = 'eager'; });
     };
-    var step = function (d) {
-      goal = Math.max(0, Math.min(items.length - 1, goal + d));
-      view.scrollTo({ left: goal * view.clientWidth, behavior: 'smooth' });
+    var last = items.length - 1, idle, byArrow = false; // byArrow: hay un avance por flecha en curso
+    var go = touch ? function (i) {
+      view.scrollTo({ left: i * view.clientWidth, behavior: 'smooth' });
+    } : function (i) {
+      var st = pinned();
+      if (st) lenis.scrollTo(st.start + (st.end - st.start) * i / last, { duration: .9 });
     };
+    var pin;
+    var pinned = function () { // el scroll horizontal que ya define cada página
+      return pin || (pin = window.ScrollTrigger && ScrollTrigger.getAll().filter(function (t) { return t.trigger === sec && t.vars.scrub; })[0]);
+    };
+    var step = function (d) { goal = Math.max(0, Math.min(last, goal + d)); byArrow = true; go(goal); };
+    var moved = function (p) { // p: avance de 0 a 1
+      var i = Math.max(0, Math.min(last, Math.round(p * last)));
+      if (i !== idx) { idx = i; paint(); near(); }
+      if (!byArrow) goal = idx;
+      clearTimeout(idle);
+      idle = setTimeout(function () { byArrow = false; goal = idx; }, 400);
+    };
+    ['touchstart', 'wheel'].forEach(function (ev) { view.addEventListener(ev, function () { byArrow = false; goal = idx; }, { passive: true }); });
     prev.addEventListener('click', function () { step(-1); });
     next.addEventListener('click', function () { step(1); });
-    var idle;
-    view.addEventListener('scroll', function () {
-      var i = Math.max(0, Math.min(items.length - 1, Math.round(view.scrollLeft / view.clientWidth)));
-      if (i !== idx) { idx = i; paint(); near(); }
-      clearTimeout(idle);
-      idle = setTimeout(function () { goal = idx; }, 150);
-    }, { passive: true });
-    if (window.ResizeObserver) { // al girar el equipo se mantiene la misma foto
-      var w = view.clientWidth;
-      new ResizeObserver(function () { if (view.clientWidth !== w) { w = view.clientWidth; view.scrollLeft = goal * w; } }).observe(view);
+    if (touch) {
+      // Alto según la foto más vertical: si todas son horizontales, no sobra fondo
+      var tall = Math.max.apply(null, items.map(function (f) { var im = f.querySelector('img'); return im ? im.getAttribute('height') / im.getAttribute('width') || 0 : 0; }));
+      if (tall) view.style.setProperty('--g-h', Math.min(133, tall * 100).toFixed(1) + 'vw');
+      view.addEventListener('scroll', function () { moved(view.scrollLeft / view.clientWidth / last); }, { passive: true });
+      if (window.ResizeObserver) { // al girar el equipo se mantiene la misma foto
+        var w = view.clientWidth;
+        new ResizeObserver(function () { if (view.clientWidth !== w) { w = view.clientWidth; view.scrollLeft = goal * w; } }).observe(view);
+      }
+      end.setAttribute('aria-hidden', 'false');
+      end.querySelectorAll('button,a').forEach(function (el) { el.tabIndex = 0; });
+      document.getElementById('g-top').addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    } else {
+      window.addEventListener('scroll', function () { var st = pinned(); if (st) moved((window.scrollY - st.start) / (st.end - st.start)); }, { passive: true });
     }
     if (window.IntersectionObserver) {
       var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { near(); io.disconnect(); } }, { rootMargin: '100% 0px' });
       io.observe(sec);
     }
-    end.setAttribute('aria-hidden', 'false');
-    end.querySelectorAll('button,a').forEach(function (el) { el.tabIndex = 0; });
-    document.getElementById('g-top').addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
     paint();
     new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
