@@ -579,5 +579,27 @@ window.CASE_EN = {
 "Transiciones CSS y requestAnimationFrame, sin cargar librerías de animación.": "CSS transitions and requestAnimationFrame, without loading animation libraries.",
 "Fotos varias veces más livianas que en JPG, sin diferencia visible.": "Photos several times lighter than JPG, with no visible difference.",
 "Hosting, funciones y base de datos en un mismo lugar, dentro del plan gratuito.": "Hosting, functions and database in one place, within the free plan.",
-"Arma el borrador de los itinerarios. Como su API es compatible con la de OpenAI, cambiar de proveedor es solo cambiar la configuración.": "Drafts the itineraries. Since its API is OpenAI-compatible, switching providers is just a config change."
+"Arma el borrador de los itinerarios. Como su API es compatible con la de OpenAI, cambiar de proveedor es solo cambiar la configuración.": "Drafts the itineraries. Since its API is OpenAI-compatible, switching providers is just a config change.",
+
+/* v4 · 25 dic 2026 */
+"Precios y títulos · 16,37:1": "Prices and headings · 16.37:1",
+"--color-dark": "--color-dark",
+"#0E1B4D": "#0E1B4D",
+"Barra de anuncios y botón Reservar ahora · 4,56:1": "Announcement bar and Book now button · 4.56:1",
+"El verde de marca da 3,22:1 sobre blanco: alcanza para iconos, bordes y rellenos, pero no para texto, que en WCAG AA pide 4,5:1. En vez de cambiar la marca, la paleta se partió en dos: el verde original se queda en lo gráfico y una versión más oscura toma el texto, los enlaces y el fondo del encabezado. El azul siguió la misma lógica: el aviso del seguro lleva una versión apenas más oscura (#3F63C4). A ojo son el mismo color; medidos, uno pasa y el otro no.": "The brand green gives 3.22:1 on white: enough for icons, borders and fills, but not for text, which WCAG AA sets at 4.5:1. Instead of changing the brand, the palette split in two: the original green stays on graphics, and a darker version takes the text, links and header background. The blue followed the same logic: the insurance notice uses a slightly darker version (#3F63C4). To the eye they're the same color; measured, one passes and the other doesn't.",
+".btn--primary — reserva en la ficha del tour": ".btn--primary — booking on the tour page",
+"Reservar ahora – ₡56,500": "Book now – ₡56,500",
+"Interfaz y panel · 14 íconos": "Interface and admin · 14 icons",
+"Duración": "Duration",
+"En auto": "By car",
+"Travel Planning": "Travel Planning",
+"Origen": "Origin",
+"Dudas": "Questions",
+"Carrito": "Cart",
+"En dos secciones. En celular, la de Talamanca se cambió por una luz que entra al bajar, porque el texto tapaba la foto. Se apaga si el sistema pide menos movimiento.": "In two sections. On mobile, the Talamanca one became a light that comes in as you scroll, because the text covered the photo. It turns off if the system asks for reduced motion.",
+"Intro omitible, slider con swipe, una foto que se abre como ventana y estrellas doradas que aparecen al llegar a las reseñas.": "Skippable intro, swipe slider, a photo that opens like a window and gold stars that appear when you reach the reviews.",
+"30 fotos reales en tarjetas; se abren en grande y se pasan con el teclado.": "30 real photos in cards; they open full size and can be browsed with the keyboard.",
+"Galería en tarjetas con fotos reales": "Card gallery with real photos",
+"Galería en tarjetas.": "Card gallery.",
+"Verde de marca para lo gráfico y un verde más oscuro para el texto, crema de base, azul solo para anuncios y para reservar.": "Brand green for graphics and a darker green for text, cream as the base, blue only for announcements and booking."
 };
